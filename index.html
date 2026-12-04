@@ -3309,10 +3309,6 @@ function renderGeral(el){
   const maiorCat=catTots.sort((a,b)=>b.v-a.v)[0]||{n:"—",v:0};
   const kpis=div("kpi-grid fade-in");
   const kpiData=[
-    {label:"Dízimo",      val:t.dizimo||0,     icon:"💰", cls:"kpi-entrada",  sub:"só cultos (PIX à parte)"},
-    {label:"Oferta",      val:t.oferta||0,     icon:"🎁", cls:"kpi-entrada",  sub:"só cultos (PIX à parte)"},
-    {label:"Campanha",    val:t.campanha||0,   icon:"🏆", cls:"kpi-entrada",  sub:"só cultos (PIX à parte)"},
-    {label:"Total PIX",   val:t.totalPix||0,   icon:"📱", cls:"kpi-accent",   sub:"Cora+Cx1+Cx2"},
     {label:"Catedral 10%",val:t.catedral||0,   icon:"⛪", cls:"kpi-gold",     sub:"devido · o pago está em Saídas"},
     {label:"Extra 5%",    val:t.extra||0,      icon:"➕", cls:"kpi-purple",   sub:"calculado · só separa se abrir no mês"},
     {label:"Lançamentos", val:Object.values(cat||{}).flatMap(d=>Object.values(d).flat()).length, icon:"📋", cls:"kpi-accent", sub:"registros", isMoney:false},
@@ -3350,9 +3346,6 @@ function renderGeral(el){
 
   // Comparativo meses — gráfico de barras horizontais
   renderCompMeses(el);
-
-  // Tabela resumo por mês
-  renderTabelaMeses(el);
 
   setTimeout(()=>{
     // Entradas pizza
@@ -3482,40 +3475,6 @@ function renderCompMeses(el){
       }
     });
   },120);
-}
-
-function renderTabelaMeses(el){
-  const meses=Object.keys(DD);
-  const sec=div("fade-in");
-  sec.innerHTML='<div class="section-hdr"><div><p class="section-title">Resumo por Mês</p></div></div>';
-  const tbl=div("table-card");
-  tbl.innerHTML=`<table>
-    <thead><tr>
-      <th>Mês</th><th class="td-right">Entradas</th><th class="td-right">Saídas</th>
-      <th class="td-right">Saldo</th><th class="td-right">Catedral 10% (devido)</th>
-    </tr></thead>
-    <tbody id="tblMeses"></tbody>
-  </table>`;
-  sec.appendChild(tbl);
-  el.appendChild(sec);
-  const tb=tbl.querySelector("#tblMeses");
-  meses.forEach(m=>{
-    const nm=m.replace("Despesas(","").replace(")","").replace("Despesas ","");
-    const ek=getEntKey(m); const ent=ek?DE[ek]:null;
-    const tm=totaisDoMes(m); const tD=tm.saidas, tE=tm.entradas;
-    const saldo=tm.saldo; const cat=ent?(ent.total.catedral||0):0;
-    const tr=document.createElement("tr");
-    if(m===MES) tr.style.background="var(--bg)";
-    tr.innerHTML=`
-      <td><span class="td-bold">${nm}</span>${m===MES?'<span class="kpi-badge kpi-badge-blue" style="margin-left:6px">atual</span>':""}
-      </td>
-      <td class="td-right td-green">${fBRL(tE)}</td>
-      <td class="td-right td-red">${fBRL(tD)}</td>
-      <td class="td-right ${saldo>=0?"td-green":"td-red"}">${fBRL(saldo)}</td>
-      <td class="td-right td-gold">${fBRL(cat)}</td>`;
-    tb.appendChild(tr);
-  });
-  rotularTabela(tbl.querySelector("table"));
 }
 
 // Texto vindo das planilhas nunca entra no HTML sem escapar.
@@ -3929,7 +3888,7 @@ function renderEntradas(el){
 
   // Pizza tipos
   const cTipo=div("chart-card");
-  cTipo.innerHTML=`<div class="chart-card-hdr"><p class="chart-card-title">Distribuição por Tipo</p><p class="chart-card-sub">Dízimo · Oferta · Campanha · PIX</p></div><div class="chart-wrap" style="height:220px"><canvas id="cTipoPizza"></canvas><div class="chart-center-label"><p class="ccl-val" id="ccTipo">${fK(t.totalGeral||0)}</p><p class="ccl-sub">total</p></div></div><div class="legend" id="legTipo"></div>`;
+  cTipo.innerHTML=`<div class="chart-card-hdr"><p class="chart-card-title">Cultos por Tipo</p><p class="chart-card-sub">Dízimo · Oferta · Campanha (o PIX está ao lado)</p></div><div class="chart-wrap" style="height:220px"><canvas id="cTipoPizza"></canvas><div class="chart-center-label"><p class="ccl-val" id="ccTipo">${fK((t.dizimo||0)+(t.oferta||0)+(t.campanha||0))}</p><p class="ccl-sub">cultos</p></div></div><div class="legend" id="legTipo"></div>`;
 
   // Pizza PIX por conta
   const cPix=div("chart-card");
@@ -3968,7 +3927,7 @@ function renderEntradas(el){
   el.appendChild(sec);
 
   setTimeout(()=>{
-    const itT=[{l:"Dízimo",v:t.dizimo||0,c:"#16803d"},{l:"Oferta",v:t.oferta||0,c:"#4f9d6a"},{l:"Campanha",v:t.campanha||0,c:"#8bbf9d"},{l:"PIX",v:t.totalPix||0,c:"#1d4ed8"}].filter(i=>i.v>0);
+    const itT=[{l:"Dízimo",v:t.dizimo||0,c:"#16803d"},{l:"Oferta",v:t.oferta||0,c:"#4f9d6a"},{l:"Campanha",v:t.campanha||0,c:"#8bbf9d"}].filter(i=>i.v>0);
     const totT=itT.reduce((s,i)=>s+i.v,0)||1;
     charts.tP=buildPizza("cTipoPizza",itT.map(i=>i.l),itT.map(i=>i.v),itT.map(i=>i.c),"ccTipo",totT);
     buildLegend("legTipo",itT,totT);
@@ -4163,8 +4122,6 @@ function renderSaidasNivel0(el){
   });
   el.appendChild(kpis);
   renderAnaliseDespesas(el);
-
-  renderCompMeses(el);
 
   // Pizza + Legenda clicável
   const g=div("chart-grid-21 fade-in");
