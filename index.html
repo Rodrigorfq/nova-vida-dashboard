@@ -1871,7 +1871,7 @@ function sessaoLer(){
 }
 function sessaoGravar(s){
   SESSAO = s;
-  try{ if(s) localStorage.setItem("nvAuth", JSON.stringify(s)); else localStorage.removeItem("nvAuth"); }catch(e){}
+  try{ if(s) localStorage.setItem("nvAuth", JSON.stringify(s)); else { localStorage.removeItem("nvAuth"); localStorage.removeItem("nvVisivel"); } }catch(e){}
 }
 function sessaoDeResposta(j, inicio){
   return { access:j.access_token, refresh:j.refresh_token, exp:Date.now()+(j.expires_in||3600)*1000,
@@ -2037,6 +2037,9 @@ function entrarApp(nome,animar){
     $("userAvatar").textContent=nome.charAt(0).toUpperCase();
     $("userRole").textContent=ROTULO_PAPEL[USUARIO&&USUARIO.papel]||"Liderança";
     $("navEquipe").style.display = SOU_ADMIN() ? "" : "none";
+    visivel = animar ? false : lerVisivelLembrado();   // login novo: sempre oculto; sessão retomada: como estava
+    if(animar) lembrarVisivel(false);
+    pintarOlho();
     irParaInicio();
   }, animar?500:0);
 }
@@ -2046,6 +2049,7 @@ async function sairDoSupabase(){
     if(SESSAO) await authChamar("/auth/v1/logout", {method:"POST", headers:{Authorization:"Bearer "+SESSAO.access}});
   }catch(e){}
   sessaoGravar(null);
+  lembrarVisivel(false);
 }
 async function fazerLogout(){
   if(!confirm("Deseja sair?")) return;
@@ -6692,9 +6696,13 @@ function buildLegend(id,items,total){
 }
 
 // ─── OCULTAR/REVELAR ───
-function toggleValores(){
-  visivel=!visivel;
-  const btn=$("eyeBtn");
+// A escolha (mostrar/ocultar) é lembrada neste aparelho enquanto a sessão estiver aberta (F5, voltar ao painel).
+// Ao sair da conta, ou ao entrar digitando a senha, os valores voltam sempre ocultos.
+const CHAVE_VISIVEL="nvVisivel";
+function lembrarVisivel(v){ try{ if(v) localStorage.setItem(CHAVE_VISIVEL,"1"); else localStorage.removeItem(CHAVE_VISIVEL); }catch(e){} }
+function lerVisivelLembrado(){ try{ return localStorage.getItem(CHAVE_VISIVEL)==="1"; }catch(e){ return false; } }
+function pintarOlho(){
+  const btn=$("eyeBtn"); if(!btn) return;
   if(visivel){
     btn.classList.add("ativo");
     btn.innerHTML=btn.innerHTML.replace("Ocultar","Revelar");
@@ -6702,6 +6710,10 @@ function toggleValores(){
     btn.classList.remove("ativo");
     btn.innerHTML=btn.innerHTML.replace("Revelar","Ocultar");
   }
+}
+function toggleValores(){
+  visivel=!visivel;
+  pintarOlho(); lembrarVisivel(visivel);
   aplicarOcultamento();
 }
 
