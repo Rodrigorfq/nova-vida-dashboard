@@ -3130,10 +3130,11 @@ function avisoDivergencia(tot){
 // ─── DEVIDO × PAGO: repasse à Catedral (10%) e folha de pagamento ───
 // Devido = o que o painel calcula (Catedral: 10% de cultos + PIX; Folha: aba Pessoal).
 // Pago = o que foi lançado em Saídas na categoria "Dízimo Aliança" (repasse) e "Funcionários" (salários).
-// Como o pagamento pode cair no mês seguinte, a leitura mais segura é o ACUMULADO do ano (pago − devido).
+// Catedral: o PIX sai toda segunda e, quando o mês termina antes da segunda, o da última semana sai dentro do próprio mês →
+// a situação compara o MÊS com ele mesmo. Folha: o pagamento pode cair no mês seguinte → a situação usa o ACUMULADO do ano (pago − devido).
 const ITENS_DEVIDO = [
-  { id:"catedral", rotulo:"Catedral (10% de cultos + PIX)", cat:"Dízimo Aliança", devido:m=>{ const k=getEntKey("Despesas "+MESES_NOME[m-1]); const e=k?DE[k]:null; return r2(Number(e&&e.total&&e.total.catedral)||0); } },
-  { id:"folha",    rotulo:"Folha de pagamento",             cat:"Funcionários",   devido:m=>r2(Number((DF[MESES_NOME[m-1].toUpperCase()]||{}).totalGeral)||0) },
+  { id:"catedral", rotulo:"Catedral (10% de cultos + PIX)", cat:"Dízimo Aliança", base:"mes", devido:m=>{ const k=getEntKey("Despesas "+MESES_NOME[m-1]); const e=k?DE[k]:null; return r2(Number(e&&e.total&&e.total.catedral)||0); } },
+  { id:"folha",    rotulo:"Folha de pagamento",             cat:"Funcionários", base:"acumulado",   devido:m=>r2(Number((DF[MESES_NOME[m-1].toUpperCase()]||{}).totalGeral)||0) },
 ];
 function pagoNaCategoria(mes, nomeCat){
   const d=DD["Despesas "+MESES_NOME[mes-1]]; if(!d) return 0;
@@ -3163,9 +3164,8 @@ function renderRepasseFolha(el){
   sec.innerHTML='<div class="section-hdr"><div><p class="section-title">Devido × pago</p><p class="section-sub">Repasse à Catedral e folha: o que o sistema calcula contra o que foi lançado em Saídas</p></div></div>';
   if(series.every(x=>!x.s.length)){ sec.appendChild(notaSaldo("Ainda não há repasse nem folha calculados ou pagos em "+ANO+" até "+nm+".")); el.appendChild(sec); return; }
   const linhas=series.map(({it,s})=>{
-    const doMes=s.find(x=>x.mes===mes)||{devido:0,pago:0,dif:0}, acum=s.length?s[s.length-1].acum:0, sit=situacaoRepasse(acum, parcial);
-    const cDif=r2(doMes.dif);
-    return '<td><span class="td-bold">'+escHtml(it.rotulo)+'</span><div style="font-size:11px;color:var(--muted)">pago = Saídas › '+escHtml(it.cat)+'</div></td>'
+    const doMes=s.find(x=>x.mes===mes)||{devido:0,pago:0,dif:0}, acum=s.length?s[s.length-1].acum:0, cDif=r2(doMes.dif), sit=situacaoRepasse(it.base==="mes"?cDif:acum, parcial);
+    return '<td><span class="td-bold">'+escHtml(it.rotulo)+'</span><div style="font-size:11px;color:var(--muted)">pago = Saídas › '+escHtml(it.cat)+' · situação '+(it.base==="mes"?"do mês":"do acumulado")+'</div></td>'
       +'<td class="td-right td-gold">'+fBRL(doMes.devido)+'</td><td class="td-right td-red">'+fBRL(doMes.pago)+'</td>'
       +'<td class="td-right"><span class="cmp-valor">'+(cDif===0?"—":fDif(cDif))+'</span></td>'
       +'<td class="td-right"><span class="cmp-valor">'+(acum===0?"—":fDif(acum))+'</span></td>'
@@ -3182,7 +3182,7 @@ function renderRepasseFolha(el){
     det.appendChild(tb); rotularTabela(tb.querySelector("table"));
   });
   sec.appendChild(det);
-  sec.appendChild(notaSaldo("Diferença = pago − devido (negativo = falta pagar). Como o repasse e os salários podem ser pagos no mês seguinte, olhe principalmente o acumulado no ano. Em janeiro, o que foi pago referente a dezembro do ano anterior aparece como “pago a mais”. O Extra 5% não entra aqui: só é separado quando há abertura no mês."+(parcial?" "+nm+" ainda está em andamento, então o devido do mês ainda pode crescer.":"")));
+  sec.appendChild(notaSaldo("Diferença = pago − devido (negativo = falta pagar). Catedral: o PIX sai toda segunda e, quando o mês termina antes da segunda, o da última semana sai dentro do próprio mês; por isso a situação compara o mês com ele mesmo. Folha: o pagamento pode cair no mês seguinte, então a situação usa o acumulado do ano (em janeiro, salário de dezembro pago em janeiro aparece como “pago a mais”). O Extra 5% não entra aqui: só é separado quando há abertura no mês."+(parcial?" "+nm+" ainda está em andamento: o que entrou desde a última segunda ainda será enviado, então o devido do mês ainda pode crescer.":"")));
   el.appendChild(sec);
 }
 // ─── COMPARATIVOS: este mês × mês anterior × mesmo mês do ano passado × média dos 3 meses anteriores ───
