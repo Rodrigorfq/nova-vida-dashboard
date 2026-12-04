@@ -13,10 +13,12 @@ Começou como uma planilha do Google Sheets e evoluiu para um sistema com banco 
 | Área | O que resolve |
 |---|---|
 | **Início** | Escolha do ano; resumo; atalho para abrir o ano novo a partir de setembro. |
+| **Visão Geral** | Comparativos (mês anterior, ano passado, média), devido × pago (Catedral e folha), composição das entradas (cultos × PIX). |
 | **Visão do ano** | Entradas, saídas, saldo e gráficos (Chart.js) por mês e por categoria. |
 | **Entradas** | Lançamento semanal (dízimos, ofertas, etc.), com total calculado pela soma dos lançamentos. |
+| **Saídas** | Análise de despesas (mês × mês anterior) e gastos que se repetem, com estimativa do próximo mês. |
 | **Despesas** | Lançamento com categoria padronizada, forma de pagamento, responsável e comprovante. |
-| **Folha** | Funcionários, dias trabalhados, vales, parâmetros por ano e fechamento do mês. |
+| **Equipe e Folha** | Funcionários, dias trabalhados, vales, parâmetros por ano e fechamento do mês. |
 | **Fechamento** | Saldo real do banco informado no fim do mês; o mês fica "fechado". |
 | **Conferência** | Compara o saldo calculado com o saldo real e mostra a diferença mês a mês. |
 | **Comprovantes** | Foto/PDF enviados ao Google Drive, organizados automaticamente por ano e mês. |
@@ -83,7 +85,10 @@ Decisões principais:
 
 | Arquivo | Função |
 |---|---|
-| `index.html` | Todo o painel (HTML + CSS + JS). Publicado no GitHub Pages. |
+| `index.html` | Estrutura das telas (HTML). Carrega `css/` e `js/`. Publicado no GitHub Pages. |
+| `css/estilo.css` | Todos os estilos (cores, cartões, tabelas, versão para celular). |
+| `js/01-config.js` … `js/16-utilitarios-init.js` | O programa, em ordem de carregamento: configuração, logos, login/sessão, dados e navegação, menu/início/equipe, Visão Geral, Conferência, Entradas, Saídas, lançar despesas, Equipe e Folha, comprovantes, relatório, busca de recorrentes, leitura por IA, utilitários e início. |
+| `testes/` | Testes de interface (veja o `README.md` dentro da pasta). |
 | `schema.sql` | Esquema completo e atual do banco (instalação do zero). |
 | `migracao_*.sql` | Passos incrementais para quem já tem uma versão anterior do banco. |
 | `Comprovantes.gs` | Apps Script: upload de comprovantes, pastas por ano/mês, "abrir ano". |
@@ -97,7 +102,7 @@ Decisões principais:
 
 1. **Supabase:** crie o projeto → *SQL Editor* → rode `schema.sql` inteiro.
 2. **Primeiro administrador:** crie o usuário em *Authentication → Users* e insira a linha dele em `usuarios_autorizados` com papel `admin` e a `igreja_id` da igreja.
-3. **Front-end:** em `index.html`, ajuste `SUPABASE_URL` e `SUPABASE_KEY` (chave **publishable**) e `URL_COMPROV` (endereço do Apps Script). Publique no GitHub Pages.
+3. **Front-end:** em `js/01-config.js`, ajuste `SUPABASE_URL` e `SUPABASE_KEY` (chave **publishable**) e `URL_COMPROV` (endereço do Apps Script). Publique no GitHub Pages **a pasta inteira** (`index.html`, `css/` e `js/`).
 4. **Comprovantes:** crie o projeto no Apps Script com `Comprovantes.gs`, configure as propriedades do script (URL do Supabase e ID da pasta raiz do Drive), publique como *Web app* e use a URL em `URL_COMPROV`.
 5. **Ano:** no painel, o admin abre o ano; o Drive ganha as pastas `ANO/NN-MÊS` e a pasta `PENDENTES` na raiz.
 
@@ -113,18 +118,16 @@ Rode **na ordem** apenas os `migracao_*.sql` que ainda não rodou:
 6. `migracao_folha_painel.sql`
 7. `migracao_lancador.sql`
 
-Todas são idempotentes (podem ser repetidas sem estragar nada). Depois publique o `index.html` (e dê *Ctrl+F5*) e, se um `.gs` mudou, use *Implantar → Gerenciar implantações → Nova versão* no Apps Script.
+Todas são idempotentes (podem ser repetidas sem estragar nada). Depois publique o `index.html`, a pasta `css/` e a pasta `js/` (e dê *Ctrl+F5*) e, se um `.gs` mudou, use *Implantar → Gerenciar implantações → Nova versão* no Apps Script.
 
 ---
 
 ## Testes
 
-A suíte foi escrita junto com o sistema e roda sem tocar em dados reais:
+Testes automáticos de interface, com um Supabase simulado (sem tocar em dados reais), ficam em `testes/`:
+login e sessão, mostrar/ocultar valores, Visão Geral (comparativos, devido × pago, composição das entradas), Entradas, Saídas, Equipe e Folha (folha paga no mês seguinte) e uma varredura das 7 abas sem erro de JavaScript. Detalhes em `testes/README.md`.
 
-- **Interface (Playwright):** ~250 verificações com um Supabase simulado (login, sessão, anos, entradas, despesas, folha, papéis, Equipe, abrir ano, exportação, celular, escape de texto).
-- **Banco (PostgreSQL embutido):** ~44 verificações das regras reais — papéis, mês fechado, histórico, exclusão, RLS.
-- **Segurança:** verificações de que o front-end não contém chave secreta e de que nenhuma tabela aceita escrita direta.
-- **Google Drive:** simulação do Apps Script para pastas por ano/mês, PENDENTES e idempotência.
+> Observação honesta: a suíte maior usada nas etapas anteriores (~280 verificações de interface, banco, segurança e Drive) não foi preservada; a de hoje cobre as telas e regras novas e a navegação geral. Reconstituir a cobertura de lançamentos, papéis e exportação é um passo futuro.
 
 ---
 

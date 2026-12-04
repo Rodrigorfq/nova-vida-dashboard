@@ -1,0 +1,21 @@
+# Testes de interface
+
+Testes automáticos do painel com um **Supabase simulado** (`mock.js`): nada toca em dados reais.
+
+```
+cd testes
+npm install
+npx playwright install chromium
+npm test
+```
+
+| Arquivo | O que confere |
+|---|---|
+| `test_olho.js` | Mostrar/ocultar valores é lembrado; volta oculto ao sair/expirar. |
+| `test_enxuto.js` | Telas enxutas (Visão Geral, Entradas, Saídas). |
+| `test_composicao.js` | Composição das entradas: cultos × PIX. |
+| `test_repasse.js` | Devido × pago (Catedral e Folha). |
+| `test_folha_defasada.js` | Folha paga no mês seguinte; nome da aba. |
+| `smoke.js` | Abre as 7 abas e confirma que não há erro de JavaScript. |
+
+Para testar outra cópia do painel: `HTML_PATH=/caminho/index.html npm test`.
