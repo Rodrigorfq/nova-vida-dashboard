@@ -394,7 +394,14 @@ body {
   width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
 }
 
-.nav-icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+.nav-icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
+.ico { display: block; flex-shrink: 0; }
+.ico-i { display: inline-block; vertical-align: -2px; margin-right: 4px; }
+.topbar-btn .ico-i { margin-right: 0; }
+.nav-icon .ico { opacity: .9; }
+.kpi-icon .ico { width: 18px; height: 18px; }
+.kpi-entrada .kpi-icon { color: var(--entrada); } .kpi-saida .kpi-icon { color: var(--saida); }
+.kpi-gold .kpi-icon { color: var(--gold); } .kpi-purple .kpi-icon { color: var(--purple); } .kpi-accent .kpi-icon { color: var(--accent); }
 
 .sidebar-bottom {
   padding: 12px;
@@ -1708,13 +1715,13 @@ td.val-oculto { pointer-events: auto; }   /* valor borrado numa linha clicável 
     <div class="sidebar-section-label">Menu</div>
     <nav class="sidebar-nav">
       <div class="nav-item active" id="navInicio" onclick="irParaInicio()">
-        <span class="nav-icon">⌂</span> Início
+        <span class="nav-icon" data-ico="home"></span> Início
       </div>
       <div class="nav-item" id="navComprov" onclick="abrirComprov()">
-        <span class="nav-icon">▤</span> Comprovantes
+        <span class="nav-icon" data-ico="recibo"></span> Comprovantes
       </div>
       <div class="nav-item" id="navEquipe" onclick="abrirEquipe()" style="display:none">
-        <span class="nav-icon">☺</span> Equipe
+        <span class="nav-icon" data-ico="usuario"></span> Equipe
       </div>
       <div class="sidebar-section-label" style="padding-left:12px;margin-top:6px">Anos</div>
       <div id="navAnos"></div>
@@ -1761,8 +1768,8 @@ td.val-oculto { pointer-events: auto; }   /* valor borrado numa linha clicável 
         </div>
       </div>
       <div class="topbar-right">
-        <button class="topbar-btn" id="refreshBtn" onclick="atualizarAgora()" title="Recarregar os dados do banco"><span>🔄</span><span class="btxt"> Atualizar</span></button>
-        <button class="topbar-btn" id="xlsxBtn" style="display:none" onclick="exportarExcel()" title="Baixar os dados do ano em Excel"><span>📥</span><span class="btxt"> Excel</span></button>
+        <button class="topbar-btn" id="refreshBtn" onclick="atualizarAgora()" title="Recarregar os dados do banco"><span data-ico="atualizar" data-t="15"></span><span class="btxt"> Atualizar</span></button>
+        <button class="topbar-btn" id="xlsxBtn" style="display:none" onclick="exportarExcel()" title="Baixar os dados do ano em Excel"><span data-ico="baixar" data-t="15"></span><span class="btxt"> Excel</span></button>
         <span class="ano-chip" id="anoChip" style="display:none"></span>
         <select class="mes-select" id="mesSelect" onchange="trocarMes()" style="display:none" aria-label="Mês">
           <option>Carregando...</option>
@@ -2472,7 +2479,7 @@ async function atualizarAgora(){
   try{
     if(TELA==="home") await carregarInicio(); else await carregarTudo();
   }finally{
-    b.disabled=false; b.innerHTML='<span>🔄</span><span class="btxt"> Atualizar</span>';
+    b.disabled=false; b.innerHTML='<span>'+ico("atualizar",15)+'</span><span class="btxt"> Atualizar</span>';
   }
 }
 
@@ -2516,11 +2523,47 @@ const TITULOS = {
   relatorio:   ["Relatório do Mês","Resumo para apresentar à liderança"],
 };
 const SUB_ABAS = [
-  ["ano","▦",""," Visão do Ano"], ["geral","⊞",""," Visão Geral"],
-  ["entrada","","var(--entrada)"," Entradas"], ["saida","","var(--saida)"," Saídas"],
-  ["folha","","var(--gold)"," Equipe e Folha"], ["conferencia","","var(--gold,#b7791f)"," Conferência"],
+  ["ano","barras",""," Visão do Ano"], ["geral","painel",""," Visão Geral"],
+  ["entrada","entrada","var(--entrada)"," Entradas"], ["saida","saida","var(--saida)"," Saídas"],
+  ["folha","equipe","var(--gold)"," Equipe e Folha"], ["conferencia","balanca","var(--gold,#b7791f)"," Conferência"],
 ];
 const ABAS_COM_MES = ["geral","entrada","saida","folha","relatorio"];
+
+// ─── ÍCONES: um só estilo (traço de 1,8 px, cantos arredondados) para menu e cartões ───
+const ICONES = {
+  home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  recibo:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>',
+  usuario:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  equipe:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  barras:'<line x1="12" x2="12" y1="20" y2="10"/><line x1="18" x2="18" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="16"/>',
+  painel:'<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+  entrada:'<circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="m8 12 4 4 4-4"/>',
+  saida:'<circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4"/><path d="M12 16V8"/>',
+  balanca:'<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+  igreja:'<path d="m18 7 4 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9l4-2"/><path d="M14 22v-4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v4"/><path d="M18 22V5l-6-3-6 3v17"/><path d="M12 7v5"/><path d="M10 9h4"/>',
+  mais:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+  lista:'<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+  pino:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  alta:'<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+  carteira:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+  presente:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>',
+  trofeu:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+  celular:'<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
+  sino:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  nota:'<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
+  pasta:'<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+  certo:'<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>',
+  sol:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+  atualizar:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+  baixar:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+  arquivo:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+  editar:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+  config:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  raio:'<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+  calendario:'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>'
+};
+function icoT(nome, t){ return ico(nome,t).replace('class="ico"','class="ico ico-i"'); }
+function ico(nome, t){ t=t||16; return '<svg class="ico" width="'+t+'" height="'+t+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONES[nome]||"")+'</svg>'; }
 
 // Menu lateral: cada ano abre e fecha sozinho (sem mudar de página); só clicar numa área leva até ela.
 function pintarMenuAnos(){
@@ -2530,7 +2573,7 @@ function pintarMenuAnos(){
     const aberto = MENU_ANO_ABERTO===a;
     const itens = SUB_ABAS.map(([aba,icone,cor,rotulo])=>{
       const ativo = TELA==="ano" && ANO===a && (ABA===aba || (aba==="geral" && ABA==="relatorio"));
-      const marca = icone ? `<span class="nav-icon">${icone}</span>` : `<span class="nav-dot" style="background:${cor}"></span>`;
+      const marca = `<span class="nav-icon"${cor?` style="color:${cor}"`:""}>${ico(icone,16)}</span>`;
       return `<div class="nav-item nav-sub${ativo?" active":""}" data-aba="${aba}" onclick="irParaAnoAba(${a},'${aba}')">${marca}${rotulo}</div>`;
     }).join("");
     return `<div class="nav-ano${aberto?" aberto":""}" data-ano="${a}">
@@ -3284,7 +3327,7 @@ function renderGeral(el){
 
   // Ação do mês: o relatório agora é uma função daqui (não mais uma aba solta)
   const acoesMes=div("geral-acoes fade-in");
-  acoesMes.innerHTML=`<button class="topbar-btn" id="btnRelatorioMes" onclick="trocarAba('relatorio')">📄 Relatório de ${nm}</button>`;
+  acoesMes.innerHTML=`<button class="topbar-btn" id="btnRelatorioMes" onclick="trocarAba('relatorio')">${ico("arquivo",14)}Relatório de ${nm}</button>`;
   el.appendChild(acoesMes);
 
   // Hero KPIs
@@ -3316,10 +3359,10 @@ function renderGeral(el){
   const maiorCat=catTots.sort((a,b)=>b.v-a.v)[0]||{n:"—",v:0};
   const kpis=div("kpi-grid fade-in");
   const kpiData=[
-    {label:"Catedral 10%",val:t.catedral||0,   icon:"⛪", cls:"kpi-gold",     sub:"devido · o pago está em Saídas"},
-    {label:"Extra 5%",    val:t.extra||0,      icon:"➕", cls:"kpi-purple",   sub:"calculado · só separa se abrir no mês"},
-    {label:"Lançamentos", val:Object.values(cat||{}).flatMap(d=>Object.values(d).flat()).length, icon:"📋", cls:"kpi-accent", sub:"registros", isMoney:false},
-    {label:"Maior categoria",val:maiorCat.v,     icon:"📌", cls:"kpi-saida",    sub:maiorCat.n},
+    {label:"Catedral 10%",val:t.catedral||0,   icon:"igreja", cls:"kpi-gold",     sub:"devido · o pago está em Saídas"},
+    {label:"Extra 5%",    val:t.extra||0,      icon:"mais", cls:"kpi-purple",   sub:"calculado · só separa se abrir no mês"},
+    {label:"Lançamentos", val:Object.values(cat||{}).flatMap(d=>Object.values(d).flat()).length, icon:"lista", cls:"kpi-accent", sub:"registros", isMoney:false},
+    {label:"Maior categoria",val:maiorCat.v,     icon:"pino", cls:"kpi-saida",    sub:maiorCat.n},
   ];
   kpiData.forEach(k=>{
     const c=div("kpi-card "+k.cls);
@@ -3329,7 +3372,7 @@ function renderGeral(el){
           <p class="kpi-label">${escHtml(k.label)}</p>
           <p class="kpi-value">${k.isMoney===false?escHtml(k.val):fBRL(k.val)}</p>
         </div>
-        <div class="kpi-icon" style="background:var(--bg);font-size:20px">${k.icon}</div>
+        <div class="kpi-icon" style="background:var(--bg)">${ico(k.icon,18)}</div>
       </div>
       <p class="kpi-footer">${escHtml(k.sub)}</p>`;
     kpis.appendChild(c);
@@ -3875,17 +3918,17 @@ function renderEntradas(el){
   // KPI cards entradas
   const kpis=div("kpi-grid fade-in");
   [
-    {label:"Total Geral",    val:t.totalGeral||0, icon:"📈", cls:"kpi-entrada", sub:nm+" · "+ANO},
-    {label:"Dízimo",         val:t.dizimo||0,     icon:"💰", cls:"kpi-entrada", sub:`${t.totalGeral?((t.dizimo/t.totalGeral)*100).toFixed(1):0}% do total`},
-    {label:"Oferta",         val:t.oferta||0,     icon:"🎁", cls:"kpi-entrada", sub:`${t.totalGeral?((t.oferta/t.totalGeral)*100).toFixed(1):0}% do total`},
-    {label:"Campanha",       val:t.campanha||0,   icon:"🏆", cls:"kpi-entrada", sub:`${t.totalGeral?((t.campanha/t.totalGeral)*100).toFixed(1):0}% do total`},
-    {label:"Total Cultos",   val:t.totalCultos||0,icon:"⛪", cls:"kpi-accent",  sub:"soma dos cultos"},
-    {label:"Total PIX",      val:t.totalPix||0,   icon:"📱", cls:"kpi-accent",  sub:"Cora+Caixa 1+2"},
-    {label:"Catedral 10%",   val:t.catedral||0,   icon:"🔔", cls:"kpi-gold",    sub:"devido · o pago está em Saídas"},
-    {label:"Extra 5%",       val:t.extra||0,      icon:"➕", cls:"kpi-purple",  sub:"calculado · só separa se abrir no mês"},
+    {label:"Total Geral",    val:t.totalGeral||0, icon:"alta", cls:"kpi-entrada", sub:nm+" · "+ANO},
+    {label:"Dízimo",         val:t.dizimo||0,     icon:"carteira", cls:"kpi-entrada", sub:`${t.totalGeral?((t.dizimo/t.totalGeral)*100).toFixed(1):0}% do total`},
+    {label:"Oferta",         val:t.oferta||0,     icon:"presente", cls:"kpi-entrada", sub:`${t.totalGeral?((t.oferta/t.totalGeral)*100).toFixed(1):0}% do total`},
+    {label:"Campanha",       val:t.campanha||0,   icon:"trofeu", cls:"kpi-entrada", sub:`${t.totalGeral?((t.campanha/t.totalGeral)*100).toFixed(1):0}% do total`},
+    {label:"Total Cultos",   val:t.totalCultos||0,icon:"igreja", cls:"kpi-accent",  sub:"soma dos cultos"},
+    {label:"Total PIX",      val:t.totalPix||0,   icon:"celular", cls:"kpi-accent",  sub:"Cora+Caixa 1+2"},
+    {label:"Catedral 10%",   val:t.catedral||0,   icon:"sino", cls:"kpi-gold",    sub:"devido · o pago está em Saídas"},
+    {label:"Extra 5%",       val:t.extra||0,      icon:"mais", cls:"kpi-purple",  sub:"calculado · só separa se abrir no mês"},
   ].forEach(k=>{
     const c=div("kpi-card "+k.cls);
-    c.innerHTML=`<div class="kpi-header"><div><p class="kpi-label">${escHtml(k.label)}</p><p class="kpi-value">${fBRL(k.val)}</p></div><div class="kpi-icon" style="background:var(--bg);font-size:20px">${k.icon}</div></div><p class="kpi-footer">${escHtml(k.sub)}</p>`;
+    c.innerHTML=`<div class="kpi-header"><div><p class="kpi-label">${escHtml(k.label)}</p><p class="kpi-value">${fBRL(k.val)}</p></div><div class="kpi-icon" style="background:var(--bg)">${ico(k.icon,18)}</div></div><p class="kpi-footer">${escHtml(k.sub)}</p>`;
     kpis.appendChild(c);
   });
   el.appendChild(kpis);
@@ -4118,13 +4161,13 @@ function renderSaidasNivel0(el){
   // KPIs
   const kpis=div("kpi-grid fade-in");
   [
-    {label:"Total Saídas",    val:tD,                  icon:"💸", cls:"kpi-saida",  sub:nm+" · "+ANO},
-    {label:"Lançamentos",     val:qtd, isMoney:false,  icon:"📋", cls:"kpi-accent", sub:"registros"},
-    {label:"Categorias",      val:catTots.length, isMoney:false, icon:"📂", cls:"kpi-accent", sub:"áreas"},
-    {label:"Maior Categoria", val:catTots[0]?.v||0,    icon:"📌", cls:"kpi-saida",  sub:catTots[0]?.n||"—"},
+    {label:"Total Saídas",    val:tD,                  icon:"nota", cls:"kpi-saida",  sub:nm+" · "+ANO},
+    {label:"Lançamentos",     val:qtd, isMoney:false,  icon:"lista", cls:"kpi-accent", sub:"registros"},
+    {label:"Categorias",      val:catTots.length, isMoney:false, icon:"pasta", cls:"kpi-accent", sub:"áreas"},
+    {label:"Maior Categoria", val:catTots[0]?.v||0,    icon:"pino", cls:"kpi-saida",  sub:catTots[0]?.n||"—"},
   ].forEach(k=>{
     const c=div("kpi-card "+k.cls);
-    c.innerHTML=`<div class="kpi-header"><div><p class="kpi-label">${escHtml(k.label)}</p><p class="kpi-value">${k.isMoney===false?escHtml(k.val):fBRL(k.val)}</p></div><div class="kpi-icon" style="background:var(--bg);font-size:20px">${k.icon}</div></div><p class="kpi-footer">${escHtml(k.sub)}</p>`;
+    c.innerHTML=`<div class="kpi-header"><div><p class="kpi-label">${escHtml(k.label)}</p><p class="kpi-value">${k.isMoney===false?escHtml(k.val):fBRL(k.val)}</p></div><div class="kpi-icon" style="background:var(--bg)">${ico(k.icon,18)}</div></div><p class="kpi-footer">${escHtml(k.sub)}</p>`;
     kpis.appendChild(c);
   });
   el.appendChild(kpis);
@@ -4667,7 +4710,7 @@ function renderFolha(el){
 
   const tabs = document.createElement("div");
   tabs.className = "pessoal-tabs fade-in";
-  const tabDefs = [["visao","Visao Geral"],["comparativo","Comparativo"],["evolucao","Evolucao Anual"]];
+  const tabDefs = [["visao","Visão Geral"],["comparativo","Comparativo"],["evolucao","Evolução Anual"]];
   tabDefs.forEach(function(pair){
     const v=pair[0]; const l=pair[1];
     const t=document.createElement("div");
@@ -4987,11 +5030,11 @@ function barraFolha(el){
   if(adm && !FOLHA_SQL){
     html += '<p class="folha-aviso" style="width:100%">⚠️ Para lançar a folha pelo painel, falta rodar o arquivo <b>migracao_folha_painel.sql</b> no Supabase (SQL Editor). Enquanto isso, a folha continua sendo lida da planilha.</p>';
   } else if(adm){
-    html += '<button class="topbar-btn ativo" id="btnFolhaMes" onclick="abrirFolha()">'+(tem?"✎ Editar folha de ":"＋ Lançar folha de ")+MESES_NOME[mes-1]+'</button>'
-      +'<button class="topbar-btn" id="btnFolhaParam" onclick="abrirParamFolha('+ANO+')">⚙ Valores por dia de '+ANO+'</button>';
+    html += '<button class="topbar-btn ativo" id="btnFolhaMes" onclick="abrirFolha()">'+icoT(tem?"editar":"mais",14)+(tem?"Editar folha de ":"Lançar folha de ")+MESES_NOME[mes-1]+'</button>'
+      +'<button class="topbar-btn" id="btnFolhaParam" onclick="abrirParamFolha('+ANO+')">'+icoT("config",14)+'Valores por dia de '+ANO+'</button>';
   }
-  html += '<button class="topbar-btn" id="btnExcelMes" onclick="exportarFolhaExcel(\'mes\', this)" title="Uma planilha com cada funcionário separado">📥 Excel de '+MESES_NOME[mes-1]+'</button>'
-    +'<button class="topbar-btn" id="btnExcelAno" onclick="exportarFolhaExcel(\'ano\', this)" title="Total do ano e uma aba para cada funcionário">📥 Excel do ano '+ANO+'</button>';
+  html += '<button class="topbar-btn" id="btnExcelMes" onclick="exportarFolhaExcel(\'mes\', this)" title="Uma planilha com cada funcionário separado">'+icoT("baixar",14)+'Excel de '+MESES_NOME[mes-1]+'</button>'
+    +'<button class="topbar-btn" id="btnExcelAno" onclick="exportarFolhaExcel(\'ano\', this)" title="Total do ano e uma aba para cada funcionário">'+icoT("baixar",14)+'Excel do ano '+ANO+'</button>';
   bar.innerHTML = html;
   el.appendChild(bar);
 }
@@ -5317,7 +5360,7 @@ document.addEventListener("keydown", e=>{
 function tabelaPagamentos(funcs, mesNome){
   const nomes = Object.keys(funcs);
   const tot = k => r2(nomes.reduce((s,n)=>s+(funcs[n][k]||0),0));
-  const cols = [["saldo","Salário a pagar",true],["ferias","🏖 Férias",tot("ferias")>0],["parte13","🎄 13º",tot("parte13")>0],["ajuda","➕ Ajuda",tot("ajuda")>0]].filter(c=>c[2]);
+  const cols = [["saldo","Salário a pagar",true],["ferias",icoT("sol",13)+"Férias",tot("ferias")>0],["parte13",icoT("calendario",13)+"13º",tot("parte13")>0],["ajuda",icoT("mais",13)+"Ajuda",tot("ajuda")>0]].filter(c=>c[2]);
   const soma = f => r2((f.saldo||0)+(f.ferias||0)+(f.parte13||0)+(f.ajuda||0));
   const sec = div("fade-in pag-sep");
   sec.innerHTML = `<div class="section-hdr"><div><p class="section-title">Pagamentos de ${mesNome} — cada um é pago separado</p>
@@ -5358,14 +5401,14 @@ function renderFolhaVisao(el, mesNome, mesDados){
   banner.style.cssText = "background:linear-gradient(135deg,#0f172a,#1e293b);border-radius:14px;padding:20px 24px;margin-bottom:20px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:20px;box-shadow:0 8px 24px rgba(0,0,0,.18);";
   banner.innerHTML = `
     <div>
-      <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.5);margin-bottom:6px">⚡ CUSTO TOTAL REAL — ${mesNome} / ${ANO}</p>
+      <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.5);margin-bottom:6px">${icoT("raio",12)}CUSTO TOTAL REAL — ${mesNome} / ${ANO}</p>
       <p style="font-size:13px;color:rgba(255,255,255,.65);margin-bottom:4px">Inclui todos os componentes pendentes de pagamento</p>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
-        <span style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:5px 12px;font-size:12px;color:rgba(255,255,255,.75)">✅ Saldo: <b style="color:#4ade80">${fBRL(totalSaldo)}</b></span>
-        ${totalFerias>0?`<span style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:5px 12px;font-size:12px;color:rgba(255,255,255,.75)">🏖 Férias: <b style="color:#fbbf24">${fBRL(totalFerias)}</b></span>`:""}
-        ${totalP13>0?`<span style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:5px 12px;font-size:12px;color:rgba(255,255,255,.75)">🎄 13°: <b style="color:#fb923c">${fBRL(totalP13)}</b></span>`:""}
-        ${totalExtra>0?`<span style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:5px 12px;font-size:12px;color:rgba(255,255,255,.75)">➕ Extra: <b style="color:#a78bfa">${fBRL(totalExtra)}</b></span>`:""}
-        <span style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:5px 12px;font-size:12px;color:rgba(255,255,255,.75)">📋 Vales: <b style="color:#f87171">- ${fBRL(totalVales)}</b></span>
+        <span style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:5px 12px;font-size:12px;color:rgba(255,255,255,.75)">${icoT("certo",13)}Saldo: <b style="color:#4ade80">${fBRL(totalSaldo)}</b></span>
+        ${totalFerias>0?`<span style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:5px 12px;font-size:12px;color:rgba(255,255,255,.75)">${icoT("sol",13)}Férias: <b style="color:#fbbf24">${fBRL(totalFerias)}</b></span>`:""}
+        ${totalP13>0?`<span style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:5px 12px;font-size:12px;color:rgba(255,255,255,.75)">${icoT("calendario",13)}13°: <b style="color:#fb923c">${fBRL(totalP13)}</b></span>`:""}
+        ${totalExtra>0?`<span style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:5px 12px;font-size:12px;color:rgba(255,255,255,.75)">${icoT("mais",13)}Extra: <b style="color:#a78bfa">${fBRL(totalExtra)}</b></span>`:""}
+        <span style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:5px 12px;font-size:12px;color:rgba(255,255,255,.75)">${icoT("lista",13)}Vales: <b style="color:#f87171">- ${fBRL(totalVales)}</b></span>
       </div>
     </div>
     <div style="text-align:right;flex-shrink:0">
@@ -5377,18 +5420,18 @@ function renderFolhaVisao(el, mesNome, mesDados){
   el.appendChild(tabelaPagamentos(funcs, mesNome));   // cada pagamento em sua coluna (sem somar), com a soma só para conferir
 
   [
-    {label:"Total Folha",       val:totalGeral,   icon:"👥", cls:"kpi-saida",  sub:mesNome+" · "+ANO},
-    {label:"Salários Líquidos", val:totalSal,     icon:"💰", cls:"kpi-accent", sub:"valor do contador (sem honorários)"},
-    {label:"Total Benefícios",  val:totalBenef,   icon:"🎁", cls:"kpi-accent", sub:"Alim. + Transp."},
-    ...(totalHonor>0 ? [{label:"Honorários", val:totalHonor, icon:"⚖️", cls:"kpi-accent", sub:"valor único, sem benefícios"}] : []),
-    {label:"Saldo a Pagar",     val:totalSaldo,   icon:"✅", cls:"kpi-entrada",sub:"após descontar vales"},
-    {label:"Férias Pendentes",  val:totalFerias,  icon:"🏖", cls:"kpi-gold",   sub:"a quitar"},
-    {label:"Parte do 13°",      val:totalP13,     icon:"🎄", cls:"kpi-gold",   sub:"provisionado"},
-    {label:"Extra / Ajuda",     val:totalExtra,   icon:"➕", cls:"kpi-accent", sub:"lançamentos extras"},
-    {label:"Vales Descontados", val:totalVales,   icon:"📋", cls:"kpi-gold",   sub:"já descontados"},
+    {label:"Total Folha",       val:totalGeral,   icon:"equipe", cls:"kpi-saida",  sub:mesNome+" · "+ANO},
+    {label:"Salários Líquidos", val:totalSal,     icon:"carteira", cls:"kpi-accent", sub:"valor do contador (sem honorários)"},
+    {label:"Total Benefícios",  val:totalBenef,   icon:"presente", cls:"kpi-accent", sub:"Alim. + Transp."},
+    ...(totalHonor>0 ? [{label:"Honorários", val:totalHonor, icon:"balanca", cls:"kpi-accent", sub:"valor único, sem benefícios"}] : []),
+    {label:"Saldo a Pagar",     val:totalSaldo,   icon:"certo", cls:"kpi-entrada",sub:"após descontar vales"},
+    {label:"Férias Pendentes",  val:totalFerias,  icon:"sol", cls:"kpi-gold",   sub:"a quitar"},
+    {label:"Parte do 13°",      val:totalP13,     icon:"calendario", cls:"kpi-gold",   sub:"provisionado"},
+    {label:"Extra / Ajuda",     val:totalExtra,   icon:"mais", cls:"kpi-accent", sub:"lançamentos extras"},
+    {label:"Vales Descontados", val:totalVales,   icon:"lista", cls:"kpi-gold",   sub:"já descontados"},
   ].forEach(k=>{
     const c=div("kpi-card "+k.cls);
-    c.innerHTML=`<div class="kpi-header"><div><p class="kpi-label">${escHtml(k.label)}</p><p class="kpi-value">${k.isMoney===false?escHtml(k.val):fBRL(k.val)}</p></div><div class="kpi-icon" style="background:var(--bg);font-size:20px">${k.icon}</div></div><p class="kpi-footer">${escHtml(k.sub)}</p>`;
+    c.innerHTML=`<div class="kpi-header"><div><p class="kpi-label">${escHtml(k.label)}</p><p class="kpi-value">${k.isMoney===false?escHtml(k.val):fBRL(k.val)}</p></div><div class="kpi-icon" style="background:var(--bg)">${ico(k.icon,18)}</div></div><p class="kpi-footer">${escHtml(k.sub)}</p>`;
     kpis.appendChild(c);
   });
   el.appendChild(kpis);
@@ -5438,14 +5481,14 @@ function renderFolhaVisao(el, mesNome, mesDados){
         <div class="func-row"><span class="func-row-label" style="font-weight:700">${f.vinculo==="honorario"?"A pagar":"Saldo a Pagar"}</span><span class="func-row-val func-row-saldo" style="font-size:14px">${fBRL(f.saldo||0)}</span></div>
         ${((f.ferias||0)+(f.parte13||0)+(f.ajuda||0))>0?`
         <div class="card-sep" style="background:#fefce8;margin:8px -18px -14px;padding:10px 18px;border-top:1.5px dashed #fcd34d;border-radius:0 0 12px 12px;">
-          <p style="margin:0 0 6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#92400e">💳 Pagar separado</p>
+          <p style="margin:0 0 6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#92400e">${icoT("carteira",13)}Pagar separado</p>
           <div class="sep-l"><span>${f.vinculo==="honorario"?"Honorário":"Salário a pagar"}</span><b>${fBRL(f.saldo||0)}</b></div>
-          ${f.ferias>0?`<div class="sep-l"><span>🏖 Férias</span><b>${fBRL(f.ferias)}</b></div>`:""}
-          ${f.parte13>0?`<div class="sep-l"><span>🎄 13°</span><b>${fBRL(f.parte13)}</b></div>`:""}
+          ${f.ferias>0?`<div class="sep-l"><span>${icoT("sol",13)}Férias</span><b>${fBRL(f.ferias)}</b></div>`:""}
+          ${f.parte13>0?`<div class="sep-l"><span>${icoT("calendario",13)}13°</span><b>${fBRL(f.parte13)}</b></div>`:""}
           ${f.ajuda>0?`<div class="sep-l"><span>➕ Ajuda</span><b>${fBRL(f.ajuda)}</b></div>`:""}
           <div class="sep-l sep-soma"><span>Soma de tudo (conferência)</span><b>${fBRL((f.saldo||0)+(f.ferias||0)+(f.parte13||0)+(f.ajuda||0))}</b></div>
         </div>`:""}
-        ${(f.valesHist||[]).length>0?`<div class="func-vales-badge">📋 ${(f.valesHist||[]).length} vale(s) no mês</div>`:""}
+        ${(f.valesHist||[]).length>0?`<div class="func-vales-badge">${icoT("lista",13)}${(f.valesHist||[]).length} vale(s) no mês</div>`:""}
       </div>`;
     return c;
   };
@@ -5620,7 +5663,7 @@ function renderFolhaEvolucao(el){
   const funcList=[...funcTodos];
 
   const sec=div("fade-in");
-  sec.innerHTML="<div class=\"section-hdr\"><div><p class=\"section-title\">Evolucao Anual da Folha</p><p class=\"section-sub\">Custo total por mes ao longo de "+ANO+"</p></div></div>";
+  sec.innerHTML="<div class=\"section-hdr\"><div><p class=\"section-title\">Evolução Anual da Folha</p><p class=\"section-sub\">Custo total por mês ao longo de "+ANO+"</p></div></div>";
 
   // Gráfico de linhas evolução total
   const card1=div("chart-card");
@@ -6732,7 +6775,7 @@ function aplicarOcultamento(){
 }
 
 // ─── INIT ───
-window.addEventListener("load",()=>{ pintarLogos(); atualizarDots(); verificarSessao(); });
+window.addEventListener("load",()=>{ document.querySelectorAll("[data-ico]").forEach(e=>{ e.innerHTML=ico(e.dataset.ico,Number(e.dataset.t)||16); }); pintarLogos(); atualizarDots(); verificarSessao(); });
 </script>
 </body>
 </html>
