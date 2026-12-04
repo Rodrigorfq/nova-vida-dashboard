@@ -589,6 +589,8 @@ body {
 .cmp-var { display: block; font-size: 11px; font-weight: 700; margin-top: 2px; }
 .cmp-var.bom { color: var(--entrada); } .cmp-var.ruim { color: var(--saida); } .cmp-var.neutro { color: var(--muted); font-weight: 600; }
 .cmp-valor { display: inline-block; }
+.canal-resumo { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--muted); padding: 0 0 6px; }
+.canal-resumo b { color: var(--navy); }
 .cmp-vazio { color: var(--muted-lt); }
 .nota-saldo { font-size: 12px; color: var(--muted, #64748b); margin: -6px 2px 18px; line-height: 1.5; }
 .hero-finance {
@@ -3251,6 +3253,20 @@ function getDados(){
 }
 
 // ─── VISÃO GERAL ───
+// ─── COMPOSIÇÃO DAS ENTRADAS: canal (cultos × PIX) e, dentro de cada um, o detalhe ───
+// Dízimo/oferta/campanha só existem nos cultos. O PIX não informa a natureza (se foi dízimo, oferta ou campanha),
+// por isso aparece à parte, por conta — e não misturado como se fosse mais uma natureza.
+const COR_CULTOS=["#16803d","#4f9d6a","#8bbf9d"], COR_PIX=["#1d4ed8","#4f7be0","#93aef0"];
+function composicaoEntradas(t){
+  t=t||{};
+  const cultos=[["Dízimo",t.dizimo],["Oferta",t.oferta],["Campanha",t.campanha]].map(([l,v],i)=>({l,v:r2(Number(v)||0),c:COR_CULTOS[i]}));
+  const pix=[["PIX Cora",t.pixCora],["PIX Caixa 1",t.pixCaixa1],["PIX Caixa 2",t.pixCaixa2]].map(([l,v],i)=>({l,v:r2(Number(v)||0),c:COR_PIX[i]}));
+  const somaPix=r2(pix.reduce((s,x)=>s+x.v,0)), outros=r2((Number(t.totalPix)||0)-somaPix);
+  if(Math.abs(outros)>0.004) pix.push({l:"PIX (outras contas)",v:outros,c:"#c3d1f5"});
+  const somaC=r2(cultos.reduce((s,x)=>s+x.v,0)), somaP=r2(pix.reduce((s,x)=>s+x.v,0));
+  return {cultos, pix, somaC, somaP, total:r2(somaC+somaP)};
+}
+const pctDe=(v,t)=>t?(v/t*100).toFixed(1).replace(".",",")+"%":"0,0%";
 function renderGeral(el){
   const {desp,ent,tD,tE,saldo,tot}=getDados();
   const t=ent?ent.total:{};
@@ -3322,7 +3338,8 @@ function renderGeral(el){
 
   // Pizza Entradas
   const cEnt=div("chart-card");
-  cEnt.innerHTML=`<div class="chart-card-hdr"><p class="chart-card-title">Composição das Entradas</p><p class="chart-card-sub">Dízimo · Oferta · Campanha · PIX</p></div><div class="chart-wrap" style="height:220px"><canvas id="cEntPizza"></canvas><div class="chart-center-label"><p class="ccl-val" id="ccEnt">${fK(tE)}</p><p class="ccl-sub">total</p></div></div><div class="legend" id="legEnt"></div>`;
+  cEnt.innerHTML=`<div class="chart-card-hdr"><p class="chart-card-title">Composição das Entradas</p><p class="chart-card-sub">Cultos (dízimo, oferta, campanha) · PIX por conta</p></div><div class="canal-resumo" id="canalEnt"></div><div class="chart-wrap" style="height:220px"><canvas id="cEntPizza"></canvas><div class="chart-center-label"><p class="ccl-val" id="ccEnt">${fK(tE)}</p><p class="ccl-sub">total</p></div></div><div class="legend" id="legEnt"></div><p class="chart-card-sub" style="margin-top:10px">O PIX não informa se foi dízimo, oferta ou campanha; por isso aparece por conta, separado dos cultos.</p>`;
+  { const cp=composicaoEntradas(t); cEnt.querySelector("#canalEnt").innerHTML='<span><b>Cultos</b> <span class="cmp-valor">'+fBRL(cp.somaC)+'</span> · '+pctDe(cp.somaC,cp.total)+'</span><span><b>PIX</b> <span class="cmp-valor">'+fBRL(cp.somaP)+'</span> · '+pctDe(cp.somaP,cp.total)+'</span>'; }
 
   // Pizza Saídas top 6
   const cSai=div("chart-card");
@@ -3339,12 +3356,8 @@ function renderGeral(el){
 
   setTimeout(()=>{
     // Entradas pizza
-    const itEnt=[
-      {l:"Dízimo",v:t.dizimo||0,c:"#16803d"},
-      {l:"Oferta",v:t.oferta||0,c:"#4f9d6a"},
-      {l:"Campanha",v:t.campanha||0,c:"#8bbf9d"},
-      {l:"PIX",v:t.totalPix||0,c:"#1d4ed8"},
-    ].filter(i=>i.v>0);
+    const cpE=composicaoEntradas(t);
+    const itEnt=[...cpE.cultos,...cpE.pix].filter(i=>i.v>0);
     const tEnt=itEnt.reduce((s,i)=>s+i.v,0)||1;
     charts.entP=buildPizza("cEntPizza",itEnt.map(i=>i.l),itEnt.map(i=>i.v),itEnt.map(i=>i.c),"ccEnt",tEnt);
     buildLegend("legEnt",itEnt,tEnt);
@@ -5990,7 +6003,7 @@ function calcularMetricasParaMes(mesKeyDD){
   return {
     mes: nomeMes,
     mesKeyDD,
-    entradas: { total:tE, dizimo:t.dizimo||0, oferta:t.oferta||0, campanha:t.campanha||0, pix:t.totalPix||0 },
+    entradas: { total:tE, dizimo:t.dizimo||0, oferta:t.oferta||0, campanha:t.campanha||0, pix:t.totalPix||0, totalPix:t.totalPix||0, pixCora:t.pixCora||0, pixCaixa1:t.pixCaixa1||0, pixCaixa2:t.pixCaixa2||0 },
     saidas:   { total:tD, catedral:t.catedral||0, extra:t.extra||0, folha:folhaTotal, topCategorias },
     saldo: tot.saldo,
     diverge: tot.diverge, tot,
@@ -6125,12 +6138,12 @@ function renderRelatorioConteudo(el){
   // Composição das entradas + Catedral/Extra/Folha
   const g2 = div("chart-grid-2 fade-in");
   const cEnt = div("table-card");
-  cEnt.innerHTML = `<table><thead><tr><th colspan="3" style="font-size:12px">Composição das Entradas</th></tr></thead><tbody>
-    <tr><td>Dízimo</td><td class="td-right">${fBRL(a.entradas.dizimo)}</td><td class="td-right">${a.entradas.total?(a.entradas.dizimo/a.entradas.total*100).toFixed(1):0}%</td></tr>
-    <tr><td>Oferta</td><td class="td-right">${fBRL(a.entradas.oferta)}</td><td class="td-right">${a.entradas.total?(a.entradas.oferta/a.entradas.total*100).toFixed(1):0}%</td></tr>
-    <tr><td>Campanha</td><td class="td-right">${fBRL(a.entradas.campanha)}</td><td class="td-right">${a.entradas.total?(a.entradas.campanha/a.entradas.total*100).toFixed(1):0}%</td></tr>
-    <tr><td>PIX</td><td class="td-right">${fBRL(a.entradas.pix)}</td><td class="td-right">${a.entradas.total?(a.entradas.pix/a.entradas.total*100).toFixed(1):0}%</td></tr>
-  </tbody></table>`;
+  { const cp=composicaoEntradas(a.entradas);
+    const lin=(nome,v,sub,forte)=>'<tr><td'+(sub?' style="padding-left:22px;color:var(--muted)"':(forte?' class="td-bold"':''))+'>'+escHtml(nome)+'</td><td class="td-right'+(forte?' td-bold':'')+'">'+fBRL(v)+'</td><td class="td-right">'+pctDe(v,cp.total)+'</td></tr>';
+    cEnt.innerHTML = '<table><thead><tr><th colspan="3" style="font-size:12px">Composição das Entradas</th></tr></thead><tbody>'
+      + lin("Cultos",cp.somaC,false,true) + cp.cultos.map(x=>lin(x.l,x.v,true)).join("")
+      + lin("PIX",cp.somaP,false,true) + cp.pix.map(x=>lin(x.l,x.v,true)).join("")
+      + '<tr><td colspan="3" style="font-size:11.5px;color:var(--muted);white-space:normal">O PIX não informa se foi dízimo, oferta ou campanha; por isso fica separado dos cultos.</td></tr></tbody></table>'; }
   const cRep = div("table-card");
   cRep.innerHTML = `<table><thead><tr><th colspan="2" style="font-size:12px">Valores calculados (não são saídas a mais)</th></tr></thead><tbody>
     <tr><td>Catedral: 10% de cultos + PIX (devido)</td><td class="td-right">${fBRL(a.saidas.catedral)}</td></tr>
