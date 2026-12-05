@@ -124,6 +124,15 @@ const linhaTxt = (page, id) => page.evaluate(i => (document.querySelector(`tr.ct
     assert.deepStrictEqual(erros, []); await ctx.close();
   });
 
+  await teste("com animações ligadas (como no navegador de verdade) a tabela e os totais ficam visíveis, também ao trocar de mês", async () => {
+    const { page, erros, ctx } = await abrir(browser, montar()); await page.emulateMedia({ reducedMotion: "no-preference" });
+    const visiveis = () => page.evaluate(() => { const l = [...document.querySelectorAll("#ctCorpo .fade-in")]; return l.length >= 2 && l.every(e => e.classList.contains("show") && getComputedStyle(e).opacity !== "0"); });
+    await irContas(page); await espera(visiveis, 4000);
+    await page.click("#ctMesAnt"); await espera(async () => (await txt(page, "#ctMesNome")) === "Novembro de 2026"); await espera(visiveis, 4000);
+    await page.selectOption("#ctGrupo", "outras"); await espera(visiveis, 4000);
+    assert.deepStrictEqual(erros, []); await ctx.close();
+  });
+
   console.log("Contas — cadastrar, editar, pagar, excluir");
   await teste("nova conta: valida os campos e grava (valor vazio permitido)", async () => {
     const M = montar(); const { page, erros, ctx } = await abrir(browser, M); await irContas(page);

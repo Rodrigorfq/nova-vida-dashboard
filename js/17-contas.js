@@ -157,6 +157,7 @@ function pintarContas(){
     sec.appendChild(v);
   } else sec.appendChild(ctTabela(mostra, hoje, "ctTabela"));
   corpo.appendChild(sec);
+  revelar();   // os blocos nascem depois do carregamento: sem isto ficam transparentes (fade-in) e a tela parece vazia
   setTimeout(aplicarOcultamento, 0);
 }
 

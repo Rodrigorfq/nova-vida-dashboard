@@ -21,7 +21,7 @@ npm test
 | `test_lancamentos.js` | Administrador, lançador e leitura: lançar/editar/excluir despesa, validações, mês fechado, entradas da semana, Equipe, fechamento do mês, texto malicioso. |
 | `test_exportacao.js` | Excel do ano e da folha: arquivo, planilhas, somas conferem com o painel, texto com "=" fica como texto. |
 | `test_folha_gravacao.js` | Gravação da folha (21): só admin grava; valores por dia; lançar/editar/excluir a folha do mês; contas (salário + benefícios − vales); dias úteis; validações; saldo negativo; nova pessoa, "almoço no local", "saiu da folha", "tirar do mês"; nome com HTML; erro do banco. |
-| `test_contas.js` | Contas (21): só admin vê (menu, card, tela, banco); card do início (vencidas, hoje, 7 dias); lista do mês, situação, totais, anteriores vencidas, filtros e navegação entre meses; cadastrar/editar/pagar/desfazer/excluir; importar a planilha (.xlsx) com prévia, grupo sugerido, duplicadas e erros; texto com HTML; valores ocultos. Usa relógio fixo (10/12/2026). |
+| `test_contas.js` | Contas (22): só admin vê (menu, card, tela, banco); card do início (vencidas, hoje, 7 dias); lista do mês, situação, totais, anteriores vencidas, filtros e navegação entre meses; cadastrar/editar/pagar/desfazer/excluir; importar a planilha (.xlsx) com prévia, grupo sugerido, duplicadas e erros; texto com HTML; valores ocultos. Usa relógio fixo (10/12/2026) e confere que a tela aparece também com as animações ligadas. |
 | `banco/` | Regras do banco das Contas num PostgreSQL de verdade (15). Não entra no `npm test`; veja `banco/README.md`. |
 | `smoke.js` | Abre as 7 abas e confirma que não há erro de JavaScript. |
 
