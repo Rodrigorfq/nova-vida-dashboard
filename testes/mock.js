@@ -7,7 +7,7 @@ const CHART = fs.readFileSync(__dirname + "/node_modules/chart.js/dist/chart.umd
 const SB = "https://cmrnwtfvjoztwcbzdnmc.supabase.co";
 const IGREJA = "igreja-1";
 function criarMock() {
-  return { papel: "admin", chamadas: [], equipe: [{ email: "rodrigo.digofq@gmail.com", nome: "Rodrigo", papel: "admin", ativo: true }], d: { resumo_mensal: [], conferencia_mensal: [], saidas: [], entradas: [], entradas_semanas: [], funcionarios: [], folha_mensal: [], vales: [], categorias: [], igrejas: [{ inicio_controle: "2026-06-01" }] }, naoTratados: [] };
+  return { papel: "admin", chamadas: [], equipe: [{ email: "rodrigo.digofq@gmail.com", nome: "Rodrigo", papel: "admin", ativo: true }], d: { resumo_mensal: [], conferencia_mensal: [], saidas: [], entradas: [], entradas_semanas: [], funcionarios: [], folha_mensal: [], vales: [], parametros_folha: [], dias_trabalhados: [], categorias: [], igrejas: [{ inicio_controle: "2026-06-01" }] }, naoTratados: [] };
 }
 const json = (st, body) => ({ status: st, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body) });
 // Regras do banco que o painel espera (o banco real confere de novo): leitura não grava; lançador não exclui nem mexe em mês fechado.
@@ -37,6 +37,26 @@ const RPCS = {
     return json(200, { total: b.p_linhas.reduce((s, l) => s + l.valor, 0) });
   },
   excluir_semana_entradas(M, b) { if (M.papel !== "admin") return erro(403, "Sem permissão"); M.d.entradas = M.d.entradas.filter(r => !(r.ano === b.p_ano && r.mes === b.p_mes && r.semana === b.p_semana)); return json(200, { ok: true }); },
+  salvar_funcionario(M, b) {
+    if (M.papel !== "admin") return erro(403, "Sem permissão"); const p = b.p; let f = p.id ? M.d.funcionarios.find(x => x.id === p.id) : null;
+    if (!f) { f = { id: "f" + (M.d.funcionarios.length + 1) }; M.d.funcionarios.push(f); }
+    Object.assign(f, { nome: p.nome, vinculo: p.vinculo, recebe_alimentacao: p.recebe_alimentacao, recebe_transporte: p.recebe_transporte, ativo: p.ativo }); return json(200, { id: f.id, nome: f.nome });
+  },
+  salvar_folha_mes(M, b) {
+    if (M.papel !== "admin") return erro(403, "Sem permissão"); const p = b.p;
+    M.d.folha_mensal = M.d.folha_mensal.filter(r => !(r.ano === p.ano && r.mes === p.mes)); M.d.vales = M.d.vales.filter(r => !(r.ano === p.ano && r.mes === p.mes));
+    p.pessoas.forEach(x => {
+      const vales = Math.round(x.vales.reduce((s, v) => s + v.valor, 0) * 100) / 100, total = Math.round((x.salario + x.aux_alimentacao + x.transporte) * 100) / 100;
+      M.d.folha_mensal.push({ ano: p.ano, funcionario_id: x.funcionario_id, mes: p.mes, salario: x.salario, aux_alimentacao: x.aux_alimentacao, transporte: x.transporte, total, vales, saldo: Math.round((total - vales) * 100) / 100, parte_13: x.parte_13, ferias: x.ferias, ajuda: x.ajuda });
+      x.vales.forEach(v => M.d.vales.push({ ano: p.ano, mes: p.mes, funcionario_id: x.funcionario_id, data: v.data || null, valor: v.valor }));
+    });
+    if (p.dias_beneficio !== "" && p.dias_beneficio != null) { const by = p.mes === 12 ? p.ano + 1 : p.ano, bm = p.mes === 12 ? 1 : p.mes + 1; M.d.dias_trabalhados = M.d.dias_trabalhados.filter(r => !(r.ano === by && r.mes === bm)); M.d.dias_trabalhados.push({ ano: by, mes: bm, dias: p.dias_beneficio }); }
+    return json(200, { pessoas: p.pessoas.length });
+  },
+  excluir_folha_mes(M, b) { if (M.papel !== "admin") return erro(403, "Sem permissão"); M.d.folha_mensal = M.d.folha_mensal.filter(r => !(r.ano === b.p_ano && r.mes === b.p_mes)); M.d.vales = M.d.vales.filter(r => !(r.ano === b.p_ano && r.mes === b.p_mes)); return json(200, { ok: true }); },
+  salvar_parametros_folha(M, b) {
+    if (M.papel !== "admin") return erro(403, "Sem permissão"); const p = b.p; M.d.parametros_folha = (M.d.parametros_folha || []).filter(r => r.ano !== p.ano); M.d.parametros_folha.push({ ano: p.ano, valor_dia_alimentacao: p.valor_dia_alimentacao, valor_dia_transporte: p.valor_dia_transporte }); return json(200, { ok: true });
+  },
   listar_equipe(M) { return M.papel === "admin" ? json(200, M.equipe) : erro(403, "Sem permissão"); },
   salvar_usuario(M, b) {
     if (M.papel !== "admin") return erro(403, "Sem permissão"); const p = b.p; let u = M.equipe.find(x => x.email === p.email); const novo = !u; if (!u) { u = { email: p.email }; M.equipe.push(u); }

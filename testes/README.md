@@ -20,6 +20,7 @@ npm test
 | `test_icones.js` | Nenhum emoji de enfeite nem código de ícone aparecendo como texto, em todas as telas, detalhes e janelas. |
 | `test_lancamentos.js` | Administrador, lançador e leitura: lançar/editar/excluir despesa, validações, mês fechado, entradas da semana, Equipe, fechamento do mês, texto malicioso. |
 | `test_exportacao.js` | Excel do ano e da folha: arquivo, planilhas, somas conferem com o painel, texto com "=" fica como texto. |
+| `test_folha_gravacao.js` | Gravação da folha (21): só admin grava; valores por dia; lançar/editar/excluir a folha do mês; contas (salário + benefícios − vales); dias úteis; validações; saldo negativo; nova pessoa, "almoço no local", "saiu da folha", "tirar do mês"; nome com HTML; erro do banco. |
 | `smoke.js` | Abre as 7 abas e confirma que não há erro de JavaScript. |
 
 Para testar outra cópia do painel: `HTML_PATH=/caminho/index.html npm test`.
