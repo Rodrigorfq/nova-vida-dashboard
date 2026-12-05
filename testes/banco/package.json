@@ -1,0 +1,8 @@
+{
+  "name": "painel-testes-banco",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Testes das regras do banco (PostgreSQL de verdade) para as Contas",
+  "scripts": { "test": "node test_banco_contas.js" },
+  "dependencies": { "pg": "^8.11.0" }
+}

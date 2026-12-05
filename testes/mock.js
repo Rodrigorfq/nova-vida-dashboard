@@ -7,13 +7,22 @@ const CHART = fs.readFileSync(__dirname + "/node_modules/chart.js/dist/chart.umd
 const SB = "https://cmrnwtfvjoztwcbzdnmc.supabase.co";
 const IGREJA = "igreja-1";
 function criarMock() {
-  return { papel: "admin", chamadas: [], equipe: [{ email: "rodrigo.digofq@gmail.com", nome: "Rodrigo", papel: "admin", ativo: true }], d: { resumo_mensal: [], conferencia_mensal: [], saidas: [], entradas: [], entradas_semanas: [], funcionarios: [], folha_mensal: [], vales: [], parametros_folha: [], dias_trabalhados: [], categorias: [], igrejas: [{ inicio_controle: "2026-06-01" }] }, naoTratados: [] };
+  return { papel: "admin", chamadas: [], equipe: [{ email: "rodrigo.digofq@gmail.com", nome: "Rodrigo", papel: "admin", ativo: true }], d: { resumo_mensal: [], conferencia_mensal: [], saidas: [], entradas: [], entradas_semanas: [], funcionarios: [], folha_mensal: [], vales: [], parametros_folha: [], dias_trabalhados: [], contas: [], categorias: [], igrejas: [{ inicio_controle: "2026-06-01" }] }, naoTratados: [] };
 }
 const json = (st, body) => ({ status: st, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body) });
 // Regras do banco que o painel espera (o banco real confere de novo): leitura não grava; lançador não exclui nem mexe em mês fechado.
 const erro = (st, message) => json(st, { message });
 const mesFechado = (M, ano, mes) => M.d.conferencia_mensal.some(c => (c.ano === undefined || c.ano === ano) && c.mes === mes && c.saldo_real != null);
 const NOMES_MES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+// Mesmas regras de validação do banco (migracao_contas.sql, função _conta_limpar)
+function contaLimpar(p) {
+  const d = String(p.descricao || "").replace(/\s+/g, " ").trim(); if (!d) return "Informe o nome da conta"; if (d.length > 120) return "Nome muito longo";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(p.vencimento || "") || isNaN(Date.parse(p.vencimento))) return "Vencimento inválido";
+  if (p.valor != null && !(Number(p.valor) > 0 && /^[0-9]{1,9}(\.[0-9]{1,2})?$/.test(String(p.valor)))) return "Valor inválido";
+  if (!["BOLETO", "PIX", "OUTRO"].includes(p.forma)) return "Forma inválida"; if (!["igreja", "outras"].includes(p.grupo)) return "Grupo inválido";
+  const o = String(p.observacao || "").replace(/\s+/g, " ").trim(); if (o.length > 300) return "Observação muito longa";
+  return { descricao: d, valor: p.valor == null ? null : Number(p.valor), vencimento: p.vencimento, forma: p.forma, grupo: p.grupo, observacao: o || null };
+}
 const RPCS = {
   salvar_despesa(M, b) {
     if (M.papel === "leitura") return erro(403, "Sem permissão"); const p = b.p; const ano = +p.data.slice(0, 4), mes = +p.data.slice(5, 7);
@@ -57,6 +66,29 @@ const RPCS = {
   salvar_parametros_folha(M, b) {
     if (M.papel !== "admin") return erro(403, "Sem permissão"); const p = b.p; M.d.parametros_folha = (M.d.parametros_folha || []).filter(r => r.ano !== p.ano); M.d.parametros_folha.push({ ano: p.ano, valor_dia_alimentacao: p.valor_dia_alimentacao, valor_dia_transporte: p.valor_dia_transporte }); return json(200, { ok: true });
   },
+  salvar_conta(M, b) {
+    if (M.papel !== "admin") return erro(403, "Sem permissão para mexer nas contas"); const p = b.p, c = contaLimpar(p); if (typeof c === "string") return erro(400, c);
+    let l = p.id ? M.d.contas.find(x => x.id === p.id) : null; if (p.id && !l) return erro(404, "Conta não encontrada"); const novo = !l;
+    if (!l) { l = { id: "c" + (M.d.contas.length + 1), pago: false, pago_em: null, excluido_em: null, origem: "manual" }; M.d.contas.push(l); }
+    Object.assign(l, c, { ano: +c.vencimento.slice(0, 4), mes: +c.vencimento.slice(5, 7) }); return json(200, { id: l.id, ano: l.ano, mes: l.mes, novo });
+  },
+  marcar_conta_paga(M, b) {
+    if (M.papel !== "admin") return erro(403, "Sem permissão para mexer nas contas"); const l = M.d.contas.find(x => x.id === b.p_id && !x.excluido_em); if (!l) return erro(404, "Conta não encontrada");
+    if (b.p_pago) { if (l.valor == null && b.p_valor == null) return erro(400, "Informe o valor pago"); if (b.p_valor != null) l.valor = b.p_valor; l.pago = true; l.pago_em = b.p_data || "2026-12-05"; } else { l.pago = false; l.pago_em = null; }
+    return json(200, { id: l.id, pago: l.pago, pago_em: l.pago_em, valor: l.valor });
+  },
+  excluir_conta(M, b) { if (M.papel !== "admin") return erro(403, "Sem permissão para mexer nas contas"); const l = M.d.contas.find(x => x.id === b.p_id && !x.excluido_em); if (!l) return erro(404, "Conta não encontrada"); l.excluido_em = "2026-12-05T12:00:00Z"; return json(200, { id: l.id }); },
+  salvar_contas_lote(M, b) {
+    if (M.papel !== "admin") return erro(403, "Sem permissão para mexer nas contas"); const lista = b.p.contas || []; if (!lista.length || lista.length > 300) return erro(400, "Envie de 1 a 300 contas");
+    const novas = []; let ign = 0;
+    for (let i = 0; i < lista.length; i++) {
+      const c = contaLimpar(lista[i]); if (typeof c === "string") return erro(400, "Linha " + (i + 1) + ": " + c);
+      const igual = x => !x.excluido_em && x.descricao.toLowerCase() === c.descricao.toLowerCase() && x.vencimento === c.vencimento;
+      if (M.d.contas.some(igual) || novas.some(igual)) { ign++; continue; }
+      novas.push(Object.assign({ id: "c" + (M.d.contas.length + novas.length + 1), pago: !!lista[i].pago, pago_em: lista[i].pago ? c.vencimento : null, excluido_em: null, origem: b.p.origem, ano: +c.vencimento.slice(0, 4), mes: +c.vencimento.slice(5, 7) }, c));
+    }
+    M.d.contas.push(...novas); return json(200, { criadas: novas.length, ignoradas: ign });
+  },
   listar_equipe(M) { return M.papel === "admin" ? json(200, M.equipe) : erro(403, "Sem permissão"); },
   salvar_usuario(M, b) {
     if (M.papel !== "admin") return erro(403, "Sem permissão"); const p = b.p; let u = M.equipe.find(x => x.email === p.email); const novo = !u; if (!u) { u = { email: p.email }; M.equipe.push(u); }
@@ -65,7 +97,7 @@ const RPCS = {
 };
 
 function filtrar(rows, q) {
-  return rows.filter(r => { for (const [k, v] of q) { if (["select", "order", "limit", "offset"].includes(k)) continue; const m = /^eq\.(.*)$/.exec(v); if (m && r[k] !== undefined && String(r[k]) !== m[1]) return false; if (v === "is.null" && r[k] != null) return false; } return true; });
+  return rows.filter(r => { for (const [k, v] of q) { if (["select", "order", "limit", "offset"].includes(k)) continue; const m = /^eq\.(.*)$/.exec(v); if (m && r[k] !== undefined && String(r[k]) !== m[1]) return false; if (v === "is.null" && r[k] != null) return false; const o = /^(lt|lte|gte|gt)\.(.*)$/.exec(v); if (o && r[k] != null) { const a = String(r[k]), b = o[2]; if (o[1] === "lt" && !(a < b)) return false; if (o[1] === "lte" && !(a <= b)) return false; if (o[1] === "gte" && !(a >= b)) return false; if (o[1] === "gt" && !(a > b)) return false; } } return true; });
 }
 function handler(M) {
   return async route => {
@@ -77,6 +109,8 @@ function handler(M) {
     if (m && req.method() === "GET") {
       const tab = m[1];
       if (tab === "usuarios_autorizados") return route.fulfill(json(200, [{ email: "rodrigo.digofq@gmail.com", nome: "Rodrigo", papel: M.papel, igreja_id: IGREJA }]));
+      if (tab === "contas" && M.papel !== "admin") return route.fulfill(json(200, []));
+      if (tab === "contas") { const cs = (u.searchParams.get("order") || "").split(",").filter(Boolean), l = filtrar(M.d.contas, u.searchParams).slice(); l.sort((x, y) => { for (const k of cs) { if (x[k] < y[k]) return -1; if (x[k] > y[k]) return 1; } return 0; }); return route.fulfill(json(200, l)); }
       if (tab in M.d) return route.fulfill(json(200, filtrar(M.d[tab], u.searchParams)));
       M.naoTratados.push(tab); return route.fulfill(json(200, []));
     }

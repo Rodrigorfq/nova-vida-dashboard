@@ -1445,3 +1445,36 @@ td.val-oculto { pointer-events: auto; }   /* valor borrado numa linha clicável 
   thead { display: table-header-group; }   /* cabeçalho repete se a tabela passar de página */
   tr { break-inside: avoid; }
 }
+
+/* ─── CONTAS (só administrador) ─── */
+.ct-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-bottom: 16px; }
+.ct-mes { display: flex; align-items: center; gap: 8px; }
+.ct-mes-nome { min-width: 150px; text-align: center; font-size: 16px; font-weight: 800; color: var(--navy); }
+.ct-filtros { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ct-filtros .ent-sel { width: auto; }
+.ct-chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--navy); cursor: pointer; }
+.ct-acoes { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+.ct-mini { padding: 5px 9px; font-size: 12px; }
+.ct-btns, .ct-btns .tc-valor { white-space: nowrap; }
+.ct-btns .topbar-btn { display: inline-flex; vertical-align: middle; }
+.ct-btns .topbar-btn + .topbar-btn { margin-left: 6px; }
+.ct-obs { font-size: 12px; color: #475569; margin-top: 2px; }
+.ct-sem-valor { font-size: 12.5px; font-style: italic; color: #475569; }
+.ct-sit, .ct-badge-outras { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+.ct-vencida { background: #fee2e2; color: #991b1b; }
+.ct-hoje    { background: #fef3c7; color: #92400e; }
+.ct-breve   { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+.ct-avencer { background: #f1f5f9; color: #334155; }
+.ct-paga    { background: #dcfce7; color: #166534; }
+.ct-badge-outras { background: #f3e8ff; color: #6b21a8; }
+.ct-linha-paga td:not(.ct-btns) { opacity: .78; }
+.ct-excluir { color: #991b1b; }
+#ctAlerta > span { display: block; font-size: 13.5px; color: var(--navy); line-height: 1.5; }
+@media (max-width: 768px) {
+  .ct-acoes { margin-left: 0; }
+  .ct-mes-nome { min-width: 0; flex: 1; }
+  .ct-mes { width: 100%; }
+  .ct-btns, .ct-btns .tc-valor { white-space: normal; }
+  .ct-btns .topbar-btn { margin: 0 0 6px 6px; }
+}
+@media print { .ct-acoes, .ct-filtros, .ct-btns { display: none !important; } }

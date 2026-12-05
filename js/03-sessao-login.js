@@ -180,6 +180,7 @@ function entrarApp(nome,animar){
     $("userAvatar").textContent=nome.charAt(0).toUpperCase();
     $("userRole").textContent=ROTULO_PAPEL[USUARIO&&USUARIO.papel]||"Liderança";
     $("navEquipe").style.display = SOU_ADMIN() ? "" : "none";
+    $("navContas").style.display = SOU_ADMIN() ? "" : "none";
     visivel = animar ? false : lerVisivelLembrado();   // login novo: sempre oculto; sessão retomada: como estava
     if(animar) lembrarVisivel(false);
     pintarOlho();

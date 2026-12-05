@@ -32,6 +32,20 @@ const ENFEITE = /[📊🔄🔒✉⏳＋➕✎⏰📌🧮💡🔁📅👤💳📎
   await teste("janelas (lançar entrada, despesa, folha, fechamento) abrem sem emoji de enfeite", async () => {
     for (const f of ["abrirEntradaSemana()", "abrirDespesa()", "abrirFolha()", "abrirFechamento()"]) { await page.evaluate(x => { try { MES = "Despesas Outubro"; trocarAba("geral"); eval(x); } catch (e) {} }, f); await page.waitForTimeout(500); await varre(f); await page.keyboard.press("Escape"); await page.evaluate(() => document.querySelectorAll(".modal-overlay,[id$=Modal]").forEach(m => { if (m.style) m.style.display = "none"; })); }
   });
+
+  const mkC = (id, d, v, val, x = {}) => ({ id, descricao: d, vencimento: v, valor: val, ano: +v.slice(0, 4), mes: +v.slice(5, 7), forma: "BOLETO", grupo: "igreja", pago: false, pago_em: null, observacao: "parcela 2 de 5", excluido_em: null, origem: "manual", ...x });
+  const montarContas = () => { const C = criarMock(); C.d.resumo_mensal.push({ ano: 2026, mes: 10, entradas: 2000, saidas: 800, saldo: 1200, saldo_acumulado: 1200 });
+    C.d.contas.push(mkC("1", "Aluguel", "2026-12-01", 4000, { pago: true, pago_em: "2026-12-01", forma: "PIX" }), mkC("2", "Light", "2026-12-04", 2491.33, { grupo: "outras" }), mkC("3", "Água", "2026-12-10", null), mkC("4", "Seguro", "2026-12-14", 723.58), mkC("5", "Internet", "2026-12-28", 150, { grupo: "outras" }), mkC("6", "Parcela carro", "2026-11-20", 500, { grupo: "outras" })); return C; };
+  const RELOGIO = `(()=>{const R=Date,off=new R("2026-12-10T10:00:00").getTime()-R.now();class D extends R{constructor(...a){if(a.length===0)super(R.now()+off);else super(...a);}static now(){return R.now()+off;}}window.Date=D;})();`;
+  await teste("Contas (tela, janelas e card do início)", async () => {
+    const r2 = await novaPagina(browser, montarContas(), { data: RELOGIO }); await entrar(r2.page); await r2.page.waitForSelector(".ano-card");
+    await r2.page.waitForFunction(() => document.getElementById("homeCtVencN") && document.getElementById("homeCtVencN").textContent !== "…");
+    const v2 = async rot => { const t = await r2.page.evaluate(() => document.body.innerText); assert.ok(!/&lt;svg|<svg|&lt;span/.test(t), rot + ": HTML aparecendo como texto"); const m = t.match(ENFEITE); assert.ok(!m, rot + ": emoji de enfeite " + (m && m[0])); };
+    await v2("card do início"); await r2.page.evaluate(() => abrirContas()); await r2.page.waitForSelector("#ctTabela"); await r2.page.waitForTimeout(500); await v2("tela de contas");
+    assert.ok(await r2.page.$$eval("#ctTabela svg", e => e.length >= 6), "ícones nos botões");
+    for (const f of ["abrirContaModal()", "ctPagarAbrir('3')", "abrirImportarContas()"]) { await r2.page.evaluate(x => eval(x), f); await r2.page.waitForTimeout(300); await v2(f); await r2.page.keyboard.press("Escape"); }
+    assert.deepStrictEqual(r2.erros, []); await r2.ctx.close();
+  });
   await teste("sem erro de JavaScript", async () => { assert.deepStrictEqual(erros, []); });
   await browser.close(); console.log(`\n${ok} passaram, ${falhas} falharam`); process.exit(falhas ? 1 : 0);
 })();
