@@ -5,7 +5,7 @@
   --navy2:     #1e293b;
   --navy3:     #334155;
   --slate:     #475569;
-  --muted:     #64748b;
+  --muted:     #5b6b80;
   --muted-lt:  #94a3b8;
   --border:    #e2e8f0;
   --border-lt: #eef1f5;
@@ -345,12 +345,12 @@ body {
   font-size: 13px; font-weight: 700; color: #fff;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.sidebar-brand-sub { font-size: 10px; color: rgba(255,255,255,.4); margin-top: 1px; }
+.sidebar-brand-sub { font-size: 10px; color: rgba(255,255,255,.62); margin-top: 1px; }
 
 .sidebar-section-label {
   font-size: 10px; font-weight: 700;
   text-transform: uppercase; letter-spacing: .1em;
-  color: rgba(255,255,255,.3);
+  color: rgba(255,255,255,.58);
   padding: 16px 20px 6px;
 }
 
@@ -413,7 +413,7 @@ body {
 
 .user-info { flex: 1; overflow: hidden; }
 .user-name { font-size: 13px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.user-role { font-size: 11px; color: rgba(255,255,255,.4); }
+.user-role { font-size: 11px; color: rgba(255,255,255,.62); }
 
 .logout-btn {
   background: none; border: none; cursor: pointer;
@@ -588,7 +588,7 @@ body {
 .cmp-valor { display: inline-block; }
 .canal-resumo { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--muted); padding: 0 0 6px; }
 .canal-resumo b { color: var(--navy); }
-.cmp-vazio { color: var(--muted-lt); }
+.cmp-vazio { color: var(--muted); }
 .nota-saldo { font-size: 12px; color: var(--muted, #64748b); margin: -6px 2px 18px; line-height: 1.5; }
 .hero-finance {
   display: grid;
@@ -1045,8 +1045,8 @@ td.val-oculto { pointer-events: auto; }   /* valor borrado numa linha clicável 
 .ent-resumo { display: flex; gap: 10px 18px; flex-wrap: wrap; margin-top: 14px; padding: 12px 14px; background: var(--bg, #f6f7fb); border-radius: 10px; font-size: 12.5px; color: var(--slate, #555); }
 .ent-resumo b { color: var(--navy); font-variant-numeric: tabular-nums; }
 .ent-resumo .geral { font-size: 14px; }
-.semana-edit { margin-left: 10px; padding: 3px 9px; font-size: 11.5px; background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.45); color: #fff; }
-.semana-edit:hover { background: rgba(255,255,255,.3); }
+.semana-edit { margin-left: 10px; padding: 3px 9px; font-size: 11.5px; background: rgba(0,0,0,.25); border-color: rgba(255,255,255,.5); color: #fff; }
+.semana-edit:hover { background: rgba(0,0,0,.4); }
 .fech-acao { padding: 4px 10px; font-size: 12px; white-space: nowrap; }
 .folha-barra { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 16px; }
 .folha-aviso { margin: 0; padding: 10px 14px; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; font-size: 12.5px; color: #92400e; line-height: 1.5; }
@@ -1430,12 +1430,18 @@ td.val-oculto { pointer-events: auto; }   /* valor borrado numa linha clicável 
 .comp-home-txt b { color: var(--navy); }
 .geral-acoes { display: flex; justify-content: flex-end; margin-bottom: 14px; }
 
+@page { size: A4; margin: 12mm; }
 @media print {
-  .sidebar, .topbar, .sidebar-overlay, .rel-no-print { display: none !important; }
+  .sidebar, .topbar, .sidebar-overlay, .rel-no-print, .geral-acoes, .semana-edit, .topbar-btn { display: none !important; }
   .main-content { margin-left: 0 !important; }
   .page-body { padding: 0 !important; }
   body { background: #fff !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }   /* mantém as cores dos cartões e das barras no papel */
   .rel-print-header { display: block; margin-bottom: 18px; }
   .chart-card, .table-card, .kpi-card, .rel-conselho-box { box-shadow: none !important; border: 1px solid #ddd !important; break-inside: avoid; }
-  .rel-section-label { break-after: avoid; }
+  .hero-finance { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 10px !important; }   /* entradas, saídas e saldo lado a lado */
+  .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important; }   /* 3 a 4 cartões por linha, sem sobrar um sozinho */
+  .rel-section-label, .section-hdr { break-after: avoid; }
+  thead { display: table-header-group; }   /* cabeçalho repete se a tabela passar de página */
+  tr { break-inside: avoid; }
 }

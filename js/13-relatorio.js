@@ -72,7 +72,7 @@ function renderRelatorioConteudo(el){
   const acoes = div("rel-no-print fade-in");
   acoes.style.cssText = "display:flex;justify-content:space-between;gap:8px;margin-bottom:16px;flex-wrap:wrap";
   acoes.innerHTML = `<button class="topbar-btn" id="relVoltar" onclick="trocarAba('geral')">← Voltar à Visão Geral</button>
-    <button class="topbar-btn" onclick="window.print()">🖨️ Imprimir / Salvar PDF</button>`;
+    <button class="topbar-btn" id="btnImprimirRel" onclick="imprimirRelatorio()">${icoT("arquivo",14)}Imprimir / Salvar PDF</button>`;
   el.appendChild(acoes);
 
   // ── SEÇÃO 1: APANHADO DOS MESES ANTERIORES ──
@@ -187,3 +187,16 @@ function renderRelatorioConteudo(el){
 
 }
 
+
+// Imprime o relatório. Se os valores estão ocultos na tela, pergunta antes: sem isso o papel sairia borrado.
+// A revelação vale só durante a impressão; depois volta a ocultar.
+function imprimirRelatorio(){
+  const estavaVisivel=visivel;
+  if(!estavaVisivel){
+    if(!confirm("Os valores estão ocultos na tela. Imprimir o relatório COM os valores?")) return;
+    visivel=true; aplicarOcultamento();
+  }
+  const volta=()=>{ window.removeEventListener("afterprint",volta); if(!estavaVisivel){ visivel=false; aplicarOcultamento(); } };
+  window.addEventListener("afterprint",volta);
+  window.print();
+}

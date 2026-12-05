@@ -88,7 +88,7 @@ Decisões principais:
 | `index.html` | Estrutura das telas (HTML). Carrega `css/` e `js/`. Publicado no GitHub Pages. |
 | `css/estilo.css` | Todos os estilos (cores, cartões, tabelas, versão para celular). |
 | `js/01-config.js` … `js/16-utilitarios-init.js` | O programa, em ordem de carregamento: configuração, logos, login/sessão, dados e navegação, menu/início/equipe, Visão Geral, Conferência, Entradas, Saídas, lançar despesas, Equipe e Folha, comprovantes, relatório, busca de recorrentes, leitura por IA, utilitários e início. |
-| `testes/` | Testes de interface (veja o `README.md` dentro da pasta). |
+| `testes/` | Testes de interface, contraste e impressão (veja o `README.md` dentro da pasta). |
 | `schema.sql` | Esquema completo e atual do banco (instalação do zero). |
 | `migracao_*.sql` | Passos incrementais para quem já tem uma versão anterior do banco. |
 | `Comprovantes.gs` | Apps Script: upload de comprovantes, pastas por ano/mês, "abrir ano". |
