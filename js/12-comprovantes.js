@@ -20,7 +20,7 @@ function renderComprovantes(el){
 
   const btnNovoIA = document.createElement("button");
   btnNovoIA.className = "topbar-btn ativo";
-  btnNovoIA.innerHTML = "🤖 Novo comprovante com IA";
+  btnNovoIA.innerHTML = ""+icoT("faiscas",14)+"Novo comprovante com IA";
   btnNovoIA.onclick = function(){ toggleIAPanel(); };
   hdr.appendChild(btnNovoIA);
 
@@ -31,13 +31,13 @@ function renderComprovantes(el){
   iaPanel.id = "iaUploadPanel";
   iaPanel.style.cssText = "display:none;background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:16px;box-shadow:var(--shadow-sm)";
   iaPanel.innerHTML = `
-    <p style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:10px">📤 Adicionar novo comprovante com leitura automática</p>
+    <p style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:10px">${icoT("enviar",14)}Adicionar novo comprovante com leitura automática</p>
     <label class="ia-upload-dropzone" for="iaFileInput">
-      <span id="iaDropzoneText">📤 Clique para selecionar a foto ou PDF do comprovante</span>
+      <span id="iaDropzoneText">${icoT("enviar",14)}Clique para selecionar a foto ou PDF do comprovante</span>
     </label>
     <input type="file" id="iaFileInput" accept="image/*,.pdf" style="display:none" onchange="selecionarArquivoIA(this)">
     <p style="text-align:center;font-size:12px;color:var(--muted);margin:10px 0">— ou —</p>
-    <button class="topbar-btn" style="width:100%;justify-content:center" onclick="listarArquivosPendentesParaIA()">📌 Escolher da pasta PENDENTES (PIX aguardando lançamento)</button>
+    <button class="topbar-btn" style="width:100%;justify-content:center" onclick="listarArquivosPendentesParaIA()">${icoT("pino",14)}Escolher da pasta PENDENTES (PIX aguardando lançamento)</button>
     <div id="iaListaDrive"></div>
     <p style="text-align:center;font-size:12px;color:var(--muted);margin:10px 0">— ou —</p>
     <div style="display:flex;gap:8px">
@@ -64,10 +64,10 @@ function renderPendentes(el){
   card.innerHTML = `
     <div class="chart-card-hdr" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px">
       <div>
-        <p class="chart-card-title">📥 Comprovantes aguardando revisão</p>
+        <p class="chart-card-title">${icoT("baixar",14)}Comprovantes aguardando revisão</p>
         <p class="chart-card-sub">Enviados pela página de captura do celular — confira os dados antes de lançar oficialmente</p>
       </div>
-      <button class="topbar-btn" onclick="carregarPendentes()">🔄 Atualizar</button>
+      <button class="topbar-btn" onclick="carregarPendentes()">${icoT("atualizar",14)}Atualizar</button>
     </div>
     <div id="pendentesLista"><div style="text-align:center;padding:20px;color:var(--muted)">Carregando...</div></div>`;
   el.appendChild(card);
@@ -92,7 +92,7 @@ function renderListaPendentes(){
   const lista = document.getElementById("pendentesLista");
   if(!lista) return;
   if(PENDENTES_CACHE.length === 0){
-    lista.innerHTML = '<p style="font-size:13px;color:var(--muted);padding:16px 0;text-align:center">Nenhum comprovante aguardando revisão. ✅</p>';
+    lista.innerHTML = '<p style="font-size:13px;color:var(--muted);padding:16px 0;text-align:center">Nenhum comprovante aguardando revisão. '+icoT("certo",14)+'</p>';
     return;
   }
   lista.innerHTML = "";
@@ -106,10 +106,10 @@ function renderListaPendentes(){
         <div style="min-width:0">
           <p class="comp-desp-desc">${escHtml(p.descricao || "(sem descrição)")}</p>
           <div class="comp-desp-meta">
-            <span>📤 Enviado por ${escHtml(p.enviadoPor||"—")} em ${escHtml(p.dataEnvio||"—")}</span>
+            <span>${icoT("enviar",14)}Enviado por ${escHtml(p.enviadoPor||"—")} em ${escHtml(p.dataEnvio||"—")}</span>
           </div>
         </div>
-        <a class="pend-foto" href="${urlSegura(p.comp)}" target="_blank" rel="noopener noreferrer">🔗 Ver foto do comprovante</a>
+        <a class="pend-foto" href="${urlSegura(p.comp)}" target="_blank" rel="noopener noreferrer">${icoT("link",14)}Ver foto do comprovante</a>
       </div>
       <div class="ia-form-grid">
         <div class="ia-form-group" style="grid-column:1/-1"><label class="ia-form-label">Data (DD/MM/AAAA — define o mês)</label>
@@ -122,8 +122,8 @@ function renderListaPendentes(){
         <div class="ia-form-group" style="grid-column:1/-1"><label class="ia-form-label">Observação</label><input class="ia-form-input" data-campo="observacao" value="${esc(p.observacao)}"></div>
       </div>
       <div class="pend-acoes">
-        <button class="comp-btn-cancel" style="background:var(--white);border:1px solid var(--border);color:var(--saida)" data-pid="${esc(p.id)}" onclick="rejeitarPendenteUI(this.dataset.pid, this)">✕ Rejeitar</button>
-        <button class="comp-btn-vincular" data-pid="${esc(p.id)}" data-comp="${esc(p.comp)}" onclick="aprovarPendenteUI(this.dataset.pid, this.dataset.comp, this)">✅ Aprovar e Lançar</button>
+        <button class="comp-btn-cancel" style="background:var(--white);border:1px solid var(--border);color:var(--saida)" data-pid="${esc(p.id)}" onclick="rejeitarPendenteUI(this.dataset.pid, this)">${icoT("fechar",14)}Rejeitar</button>
+        <button class="comp-btn-vincular" data-pid="${esc(p.id)}" data-comp="${esc(p.comp)}" onclick="aprovarPendenteUI(this.dataset.pid, this.dataset.comp, this)">${icoT("certo",14)}Aprovar e Lançar</button>
       </div>`;
     lista.appendChild(item);
   });

@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" id="favicon" href="data:,">
 <!-- Chart.js 4.4.1 com verificação de integridade (SRI): se o arquivo da CDN for alterado, o navegador recusa. Se falhar, cai para a cópia do cdnjs. -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha512-ZwR1/gSZM3ai6vCdI+LVF1zSq/5HznD3ZSTk7kajkaj4D292NLuduDCO1c/NT8Id+jE58KYLKT7hXnbtryGmMg==" crossorigin="anonymous" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js';document.head.appendChild(s)"></script>
-<link rel="stylesheet" href="css/estilo.css?v=3.1">
+<link rel="stylesheet" href="css/estilo.css?v=3.3">
 </head>
 <body>
 
@@ -62,7 +62,7 @@
       <table class="ent-grid" id="entGrade">
         <thead><tr><th>Culto</th><th>Dízimo</th><th>Oferta</th><th>Campanha</th><th>Total</th></tr></thead>
         <tbody id="entCultos"></tbody>
-        <tbody><tr class="ent-sep"><td colspan="5"><button class="topbar-btn" type="button" onclick="entradaAddOutro()">＋ Outro culto</button></td></tr></tbody>
+        <tbody><tr class="ent-sep"><td colspan="5"><button class="topbar-btn" type="button" onclick="entradaAddOutro()"><span data-ico="mais" data-t="14"></span> Outro culto</button></td></tr></tbody>
         <thead><tr><th>PIX</th><th>Cora</th><th>Caixa 1</th><th>Caixa 2</th><th>Total</th></tr></thead>
         <tbody><tr id="entPixLinha"><td>PIX da semana</td>
           <td><input class="ent-in" data-pix="pix_cora" inputmode="decimal" autocomplete="off" aria-label="PIX Cora" oninput="entradaTotais()"></td>
@@ -123,7 +123,7 @@
     <div class="fp-nova"><b>Nova pessoa</b>
       <input id="folhaNovoNome" class="ent-sel" maxlength="40" autocomplete="off" placeholder="Nome (ex.: Maria)" aria-label="Nome da nova pessoa">
       <select id="folhaNovoVinc" class="ent-sel" aria-label="Vínculo"><option value="clt">Funcionário — CNPJ da Igreja</option><option value="cpf_pastor">No CPF do Pastor</option><option value="honorario">Honorário</option></select>
-      <button class="topbar-btn" onmousedown="event.preventDefault()" onclick="folhaNovaPessoa(this)">＋ Adicionar</button>
+      <button class="topbar-btn" onmousedown="event.preventDefault()" onclick="folhaNovaPessoa(this)"><span data-ico="mais" data-t="14"></span> Adicionar</button>
     </div>
     <div id="folhaTotais" class="ent-resumo"></div>
     <p id="folhaMsg" style="min-height:18px;margin:10px 0 12px;font-size:12.5px"></p>
@@ -203,15 +203,15 @@
       <p class="login-pastor">Pastor Ronaldo Dias Quintanilha</p>
       <div class="login-badges">
         <div class="login-badge-item">
-          <span class="badge-icon">📊</span>
+          <span class="badge-icon" data-ico="barras" data-t="20"></span>
           <div class="badge-text"><strong>Entradas & Saídas</strong>Controle financeiro completo</div>
         </div>
         <div class="login-badge-item">
-          <span class="badge-icon">🔄</span>
-          <div class="badge-text"><strong>Dados em tempo real</strong>Conectado ao Google Sheets</div>
+          <span class="badge-icon" data-ico="atualizar" data-t="20"></span>
+          <div class="badge-text"><strong>Dados em tempo real</strong>Conectado ao banco de dados</div>
         </div>
         <div class="login-badge-item">
-          <span class="badge-icon">🔒</span>
+          <span class="badge-icon" data-ico="cadeado" data-t="20"></span>
           <div class="badge-text"><strong>Acesso seguro</strong>Restrito às lideranças</div>
         </div>
       </div>
@@ -224,7 +224,7 @@
       <div class="form-group">
         <label class="form-label" for="emailInput">E-mail</label>
         <div class="form-input-wrap">
-          <span class="form-icon">✉</span>
+          <span class="form-icon" data-ico="email" data-t="18"></span>
           <input class="form-input" id="emailInput" type="email" placeholder="seu@email.com"
             autocomplete="username" spellcheck="false"
             onkeydown="if(event.key==='Enter') document.getElementById('senhaInput').focus()">
@@ -233,7 +233,7 @@
       <div class="form-group">
         <label class="form-label" for="senhaInput">Senha</label>
         <div class="form-input-wrap">
-          <span class="form-icon">🔒</span>
+          <span class="form-icon" data-ico="cadeado" data-t="18"></span>
           <input class="form-input" id="senhaInput" type="password" placeholder="Digite sua senha"
             autocomplete="current-password"
             onkeydown="if(event.key==='Enter') fazerLogin()">
@@ -352,21 +352,21 @@
   </div>
 </div>
 
-<script src="js/01-config.js?v=3.1"></script>
-<script src="js/02-logos.js?v=3.1"></script>
-<script src="js/03-sessao-login.js?v=3.1"></script>
-<script src="js/04-dados-navegacao.js?v=3.1"></script>
-<script src="js/05-menu-inicio-equipe.js?v=3.1"></script>
-<script src="js/06-visao-geral.js?v=3.1"></script>
-<script src="js/07-conferencia.js?v=3.1"></script>
-<script src="js/08-entradas.js?v=3.1"></script>
-<script src="js/09-saidas.js?v=3.1"></script>
-<script src="js/10-despesas-lancar.js?v=3.1"></script>
-<script src="js/11-folha.js?v=3.1"></script>
-<script src="js/12-comprovantes.js?v=3.1"></script>
-<script src="js/13-relatorio.js?v=3.1"></script>
-<script src="js/14-busca-recorrentes.js?v=3.1"></script>
-<script src="js/15-upload-ia.js?v=3.1"></script>
-<script src="js/16-utilitarios-init.js?v=3.1"></script>
+<script src="js/01-config.js?v=3.3"></script>
+<script src="js/02-logos.js?v=3.3"></script>
+<script src="js/03-sessao-login.js?v=3.3"></script>
+<script src="js/04-dados-navegacao.js?v=3.3"></script>
+<script src="js/05-menu-inicio-equipe.js?v=3.3"></script>
+<script src="js/06-visao-geral.js?v=3.3"></script>
+<script src="js/07-conferencia.js?v=3.3"></script>
+<script src="js/08-entradas.js?v=3.3"></script>
+<script src="js/09-saidas.js?v=3.3"></script>
+<script src="js/10-despesas-lancar.js?v=3.3"></script>
+<script src="js/11-folha.js?v=3.3"></script>
+<script src="js/12-comprovantes.js?v=3.3"></script>
+<script src="js/13-relatorio.js?v=3.3"></script>
+<script src="js/14-busca-recorrentes.js?v=3.3"></script>
+<script src="js/15-upload-ia.js?v=3.3"></script>
+<script src="js/16-utilitarios-init.js?v=3.3"></script>
 </body>
 </html>

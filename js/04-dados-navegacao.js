@@ -358,7 +358,7 @@ async function montarExcel(){
 
 async function exportarExcel(){
   const b = $("xlsxBtn"); if(!b || b.disabled) return;
-  const antes = b.innerHTML; b.disabled = true; b.innerHTML = '<span>⏳</span><span class="btxt"> Gerando...</span>';
+  const antes = b.innerHTML; b.disabled = true; b.innerHTML = '<span>'+icoT("relogio",14)+'</span><span class="btxt"> Gerando...</span>';
   try{
     const wb = await montarExcel();
     const buf = await wb.xlsx.writeBuffer();
@@ -385,7 +385,7 @@ const SAIDAS_ORDEM = "order=mes,origem_linha,data,codigo";
 
 // Botão "Atualizar": o painel é a fonte dos dados, então só recarrega do banco.
 async function atualizarAgora(){
-  const b=$("refreshBtn"); b.disabled=true; b.innerHTML='<span>⏳</span><span class="btxt"> Atualizando...</span>';
+  const b=$("refreshBtn"); b.disabled=true; b.innerHTML='<span>'+icoT("relogio",14)+'</span><span class="btxt"> Atualizando...</span>';
   try{
     if(TELA==="home") await carregarInicio(); else await carregarTudo();
   }finally{

@@ -91,7 +91,7 @@ function montarAnaliseDespesas(box){
     if(em) f+=" Como "+nm+" ainda está em andamento, a comparação é com o mês anterior inteiro.";
     if(sobe.length) f+=" O que mais pesou para cima: "+sobe.map(g=>nomeG(g)+" ("+fDif(g.dif)+")").join(", ")+".";
     if(desce.length) f+=" O que mais aliviou: "+desce.map(g=>nomeG(g)+" ("+fDif(g.dif)+")").join(", ")+".";
-    const fr=document.createElement("div"); fr.className="rel-banner"; fr.id="analiseFrase"; fr.style.cssText="margin:0 0 14px"; const sp=document.createElement("span"); sp.textContent="💡 "+f; fr.appendChild(sp); box.appendChild(fr);
+    const fr=document.createElement("div"); fr.className="rel-banner"; fr.id="analiseFrase"; fr.style.cssText="margin:0 0 14px"; const sp=document.createElement("span"); sp.innerHTML=icoT("lampada",14)+escHtml(f); fr.appendChild(sp); box.appendChild(fr);
     if(em){ const hoje=new Date().getDate(); const ate=r2([...prev.values()].reduce((s,o)=>s+o.lan.filter(l=>l.dia!==null&&l.dia<=hoje).reduce((x,l)=>x+l.valor,0),0));
       const n=notaSaldo("No mesmo ponto do mês anterior (até o dia "+hoje+"), "+nmAnt+" tinha "+fBRL(ate)+" de saídas; "+nm+" está em "+fBRL(totC)+" ("+fDif(totC-ate)+").");
       n.id="analisePonto"; box.appendChild(n); }
@@ -130,7 +130,7 @@ function montarAnaliseDespesas(box){
   else {
     const totPrev=r2(rec.reduce((s,r)=>s+r.previsao,0));
     const topo=document.createElement("div"); topo.className="rel-banner"; topo.id="analiseRecorrentes"; topo.style.cssText="margin:0 0 14px";
-    const sp2=document.createElement("span"); sp2.textContent="🔁 "+rec.length+" gasto(s) se repetem há 2 meses seguidos ou mais. Se continuarem assim, devem somar cerca de "+fBRL(totPrev)+" em "+proxNm+(totC>0?" ("+Math.round(totPrev/totC*100)+"% das saídas de "+nm+")":"")+". É uma estimativa, não um orçamento.";
+    const sp2=document.createElement("span"); sp2.innerHTML=icoT("repetir",14)+escHtml(rec.length+" gasto(s) se repetem há 2 meses seguidos ou mais. Se continuarem assim, devem somar cerca de "+fBRL(totPrev)+" em "+proxNm+(totC>0?" ("+Math.round(totPrev/totC*100)+"% das saídas de "+nm+")":"")+". É uma estimativa, não um orçamento.");
     topo.appendChild(sp2); box.appendChild(topo);
     const vis=rec.slice(0,15);
     const t3=tabelaAnalise(["Gasto","Meses seguidos",nm,"Tipo","Previsão de "+proxNm], vis.map(r=>'<td><span class="td-bold">'+escHtml(r.desc)+'</span><div style="font-size:11px;color:var(--muted)">'+escHtml(r.cat)+'</div></td>'
@@ -156,8 +156,8 @@ function renderSaidas(el){
 function acoesSaidas(el, aqui){
   if(!PODE_LANCAR()) return;
   const ac=div("geral-acoes");
-  ac.innerHTML = aqui ? '<button class="topbar-btn ativo" id="btnNovaDespesa" onclick="novaDespesaAqui()">＋ Nova despesa nesta descrição</button>'
-                      : '<button class="topbar-btn ativo" id="btnNovaDespesa" onclick="abrirDespesa()">＋ Nova despesa</button>';
+  ac.innerHTML = aqui ? '<button class="topbar-btn ativo" id="btnNovaDespesa" onclick="novaDespesaAqui()">'+icoT("mais",14)+'Nova despesa nesta descrição</button>'
+                      : '<button class="topbar-btn ativo" id="btnNovaDespesa" onclick="abrirDespesa()">'+icoT("mais",14)+'Nova despesa</button>';
   el.appendChild(ac);
 }
 function renderSaidasNivel0(el){
@@ -334,14 +334,14 @@ function renderSaidasNivel2(el){
         <span class="lanc-val">${fBRL(l.valor)}</span>
       </div>
       <div class="lanc-meta">
-        <div class="lanc-row"><span class="lanc-row-label">📅 Data</span><span class="lanc-row-val">${escHtml(l.data||"—")}</span></div>
-        <div class="lanc-row"><span class="lanc-row-label">👤 Responsável</span><span class="lanc-row-val">${escHtml(l.resp||"—")}</span></div>
-        <div class="lanc-row"><span class="lanc-row-label">💳 Pagamento</span><span class="lanc-row-val">${escHtml(l.forma||"—")}</span></div>
+        <div class="lanc-row"><span class="lanc-row-label">${icoT("calendario",14)}Data</span><span class="lanc-row-val">${escHtml(l.data||"—")}</span></div>
+        <div class="lanc-row"><span class="lanc-row-label">${icoT("usuario",14)}Responsável</span><span class="lanc-row-val">${escHtml(l.resp||"—")}</span></div>
+        <div class="lanc-row"><span class="lanc-row-label">${icoT("cartao",14)}Pagamento</span><span class="lanc-row-val">${escHtml(l.forma||"—")}</span></div>
         <div class="lanc-row">
-          <span class="lanc-row-label">📎 Comprovante</span>
+          <span class="lanc-row-label">${icoT("clipe",14)}Comprovante</span>
           <span class="lanc-row-val">
             ${temComp
-              ? `<span class="comp-badge">✅ Anexado</span>`
+              ? `<span class="comp-badge">${icoT("certo",14)}Anexado</span>`
               : `<span class="comp-badge comp-badge-none">Sem comprovante</span>`
             }
           </span>
@@ -350,11 +350,11 @@ function renderSaidasNivel2(el){
       ${temComp ? `
       <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:12px;">
         <a href="${urlSegura(l.comp)}" target="_blank" rel="noopener noreferrer" class="comp-btn">
-          <span class="comp-btn-icon">📄</span>
+          <span class="comp-btn-icon">${icoT("arquivo",14)}</span>
           Ver comprovante no Drive
         </a>
         <a href="${urlSegura(String(l.comp).replace('/view','/export?format=pdf'))}" target="_blank" rel="noopener noreferrer" class="comp-btn" style="margin-left:6px">
-          <span class="comp-btn-icon">⬇</span>
+          <span class="comp-btn-icon">${icoT("baixar",14)}</span>
           Baixar
         </a>
       </div>` : ""}

@@ -23,6 +23,22 @@ const ICONES = {
   pasta:'<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
   certo:'<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>',
   sol:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+  alerta:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  cadeado:'<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  email:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+  relogio:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  lampada:'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+  repetir:'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+  cartao:'<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>',
+  clipe:'<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
+  lixeira:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
+  fechar:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  faiscas:'<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>',
+  enviar:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  mensagem:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  busca:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  imagem:'<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
   atualizar:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
   baixar:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
   arquivo:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
@@ -144,7 +160,7 @@ async function carregarInicio(){
     render();
   }catch(err){
     if(err.message==="sessao_expirada"){ sessaoGravar(null); location.reload(); return; }
-    $("pageBody").innerHTML=`<div class="error-state"><p class="error-title">Erro ao carregar</p><p class="error-text">${escHtml(err.message)}</p><button class="topbar-btn" onclick="carregarInicio()">🔄 Tentar de novo</button></div>`;
+    $("pageBody").innerHTML=`<div class="error-state"><p class="error-title">Erro ao carregar</p><p class="error-text">${escHtml(err.message)}</p><button class="topbar-btn" onclick="carregarInicio()">${icoT("atualizar",14)}Tentar de novo</button></div>`;
   }
 }
 
@@ -213,13 +229,13 @@ function renderEquipe(el){
         <p style="font-size:18px;font-weight:800;color:var(--navy)">Equipe</p>
         <p style="font-size:13px;color:var(--muted);margin-top:2px">Quem pode entrar no painel e o que cada pessoa pode fazer.</p>
       </div>
-      <button class="topbar-btn ativo" id="btnEquipeNova" onclick="abrirEquipeModal()">＋ Adicionar pessoa</button>
+      <button class="topbar-btn ativo" id="btnEquipeNova" onclick="abrirEquipeModal()">${icoT("mais",14)}Adicionar pessoa</button>
     </div>
     <div id="equipeLista"><div class="loading-state"><div class="loader"></div><p class="loader-text">Carregando...</p></div></div>
     <div class="section-hdr" style="margin-top:22px"><div><p class="section-title">Como dar acesso a uma pessoa nova</p></div></div>
     <ol style="font-size:13px;color:var(--text);line-height:1.8;padding-left:20px;margin:0">
       <li>No Supabase, abra <b>Authentication → Users → Add user</b>, digite o e-mail e uma senha e marque <b>Auto Confirm User</b>.</li>
-      <li>Aqui, clique em <b>＋ Adicionar pessoa</b> com o <b>mesmo e-mail</b> e escolha o que ela pode fazer.</li>
+      <li>Aqui, clique em <b>${icoT("mais",14)}Adicionar pessoa</b> com o <b>mesmo e-mail</b> e escolha o que ela pode fazer.</li>
       <li>Passe o e-mail e a senha para a pessoa. No primeiro acesso ela pode trocar a senha pelo cadeado, no canto do menu.</li>
     </ol>
     <p style="font-size:12px;color:var(--muted);margin-top:10px">Para tirar o acesso de alguém, edite a pessoa e desmarque <b>Pode entrar no painel</b>: ninguém é apagado e o histórico continua.</p>`;
@@ -243,7 +259,7 @@ async function carregarEquipe(){
     return `<tr data-email="${escHtml(u.email)}" style="${u.ativo?"":"opacity:.6"}">
       <td><span class="td-bold">${escHtml(u.nome)}</span>${sou?' <span class="kpi-badge kpi-badge-blue" style="margin-left:6px">você</span>':""}<div style="font-size:12px;color:var(--muted)">${escHtml(u.email)}</div></td>
       <td>${chip}</td>
-      <td class="td-right"><button class="topbar-btn eq-edit" onclick="abrirEquipeModal('${escHtml(u.email)}')">✎ Editar</button></td></tr>`;
+      <td class="td-right"><button class="topbar-btn eq-edit" onclick="abrirEquipeModal('${escHtml(u.email)}')">${icoT("editar",14)}Editar</button></td></tr>`;
   }).join("");
   lista.innerHTML = `<div class="table-card" style="overflow-x:auto"><table><thead><tr><th>Pessoa</th><th>O que pode fazer</th><th></th></tr></thead><tbody>${linhas}</tbody></table></div>`;
 }
@@ -299,7 +315,7 @@ function cardAbrirAno(a){
   b.type="button"; b.className="ano-card fade-in"; b.id="cardAbrirAno"; b.dataset.ano=a; b.setAttribute("aria-label","Abrir o ano "+a);
   b.style.borderStyle = "dashed";
   b.onclick = ()=>abrirAnoNovo(a);
-  b.innerHTML = `<div class="ano-head"><span class="ano-num">＋ ${a}</span><span class="ano-badge">Ano novo</span></div>
+  b.innerHTML = `<div class="ano-head"><span class="ano-num">${icoT("mais",14)}${a}</span><span class="ano-badge">Ano novo</span></div>
     <p class="ano-vazio">Cria as pastas dos comprovantes no Drive e deixa a folha pronta.</p>
     <div class="ano-foot"><span></span><span class="ano-abrir">Abrir o ano →</span></div>`;
   return b;
@@ -317,12 +333,12 @@ async function abrirAnoNovo(ano){
   if(PARAM_FOLHA[ano]){ $("aamAl").value = numBR(PARAM_FOLHA[ano].al); $("aamTr").value = numBR(PARAM_FOLHA[ano].tr); $("aamDica").textContent = "Estes são os valores já guardados para "+ano+"."; }
   else if(ant){ $("aamAl").value = numBR(PARAM_FOLHA[ant].al); $("aamTr").value = numBR(PARAM_FOLHA[ant].tr); $("aamDica").textContent = "Começamos com os valores de "+ant+". Se mudaram, é só corrigir aqui."; }
   else $("aamDica").textContent = "Informe quanto a igreja paga por dia trabalhado.";
-  if(!FOLHA_SQL) $("aamAviso").innerHTML = '<span style="color:#a3620a">⚠️ O banco ainda não tem as tabelas da folha (arquivo migracao_folha_painel.sql). Os valores não serão guardados agora; as pastas do Drive serão criadas normalmente.</span>';
+  if(!FOLHA_SQL) $("aamAviso").innerHTML = '<span style="color:#a3620a">'+icoT("alerta",14)+'O banco ainda não tem as tabelas da folha (arquivo migracao_folha_painel.sql). Os valores não serão guardados agora; as pastas do Drive serão criadas normalmente.</span>';
   // lembra o ponto de partida: o saldo de dezembro do ano anterior vira o saldo inicial de janeiro
   try{
     const dez = await dbGet(`conferencia_mensal?select=saldo_real&ano=eq.${ano-1}&mes=eq.12&limit=1`);
     const h = dez && dez.length ? `<span style="color:#16803d">✓ O fechamento de dezembro de ${ano-1} já foi lançado: ele é o ponto de partida de janeiro de ${ano}.</span>`
-                                : `<span style="color:#a3620a">⚠️ Falta o <b>Fechamento de dezembro de ${ano-1}</b> (lance no fim do mês, em Conferência). É ele que passa o saldo para janeiro de ${ano}.</span>`;
+                                : `<span style="color:#a3620a">${icoT("alerta",14)}Falta o <b>Fechamento de dezembro de ${ano-1}</b> (lance no fim do mês, em Conferência). É ele que passa o saldo para janeiro de ${ano}.</span>`;
     $("aamAviso").insertAdjacentHTML("beforeend", (FOLHA_SQL?"":"<br>")+h);
   }catch(e){}
   setTimeout(()=>$("aamAl").focus(), 30);
@@ -410,7 +426,7 @@ function renderVisaoAno(el){
     const adm = PODE_LANCAR();
     el.innerHTML=`<div class="error-state" id="anoVazio" style="border-color:var(--border,#e2e8f0)"><p class="error-title" style="color:var(--navy,#1a1a2e)">${ANO} ainda não tem lançamentos</p>
       <p class="error-text">${adm ? "Comece lançando a primeira entrada ou despesa. O resumo do ano aparece aqui assim que houver movimento. O saldo de dezembro de "+(ANO-1)+" passa sozinho para janeiro, desde que o Fechamento de dezembro tenha sido lançado." : "Quando houver entradas ou saídas neste ano, o resumo aparece aqui."}</p>
-      ${adm ? '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px"><button class="topbar-btn ativo" id="btnVazioEntrada" onclick="abrirEntradaSemana()">＋ Lançar semana de entradas</button><button class="topbar-btn ativo" id="btnVazioDespesa" onclick="abrirDespesa()">＋ Nova despesa</button></div>' : ""}</div>`;
+      ${adm ? '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px"><button class="topbar-btn ativo" id="btnVazioEntrada" onclick="abrirEntradaSemana()">'+icoT("mais",14)+'Lançar semana de entradas</button><button class="topbar-btn ativo" id="btnVazioDespesa" onclick="abrirDespesa()">'+icoT("mais",14)+'Nova despesa</button></div>' : ""}</div>`;
     return;
   }
   const tE = r2(RES.reduce((s,r)=>s+Number(r.entradas),0)), tS = r2(RES.reduce((s,r)=>s+Number(r.saidas),0)), res = r2(tE-tS);
@@ -526,7 +542,7 @@ async function carregarTudo(){
     render();
   }catch(err){
     if(err.message==="sessao_expirada"){ sessaoGravar(null); location.reload(); return; }
-    $("pageBody").innerHTML=`<div class="error-state"><p class="error-title">Erro ao carregar</p><p class="error-text">${escHtml(err.message)}</p><button class="topbar-btn" onclick="carregarTudo()">🔄 Tentar de novo</button></div>`;
+    $("pageBody").innerHTML=`<div class="error-state"><p class="error-title">Erro ao carregar</p><p class="error-text">${escHtml(err.message)}</p><button class="topbar-btn" onclick="carregarTudo()">${icoT("atualizar",14)}Tentar de novo</button></div>`;
   }
 }
 

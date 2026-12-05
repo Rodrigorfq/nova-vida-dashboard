@@ -8,7 +8,7 @@ function renderBuscaDespesas(el){
   card.style.marginBottom = "16px";
   card.innerHTML = `
     <div class="chart-card-hdr">
-      <p class="chart-card-title">🔍 Buscar despesa recorrente</p>
+      <p class="chart-card-title">${icoT("busca",14)}Buscar despesa recorrente</p>
       <p class="chart-card-sub">Veja quantas vezes um pagamento se repetiu ao longo do ano, o gasto mês a mês, e baixe todos os comprovantes de uma vez</p>
     </div>
     <div class="busca-input-wrap">
@@ -88,8 +88,8 @@ function executarBuscaDespesas(){
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
       <p style="font-size:13px;font-weight:700;color:var(--navy)">Lançamentos encontrados</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="topbar-btn" onclick="baixarPlanilhaResumoBusca()">📊 Baixar planilha resumo</button>
-        <button class="topbar-btn ativo" id="btnBaixarZip" onclick="baixarComprovantesEmLote()" ${comComprovante.length===0?"disabled":""}>⬇ Baixar todos os comprovantes (${comComprovante.length})</button>
+        <button class="topbar-btn" onclick="baixarPlanilhaResumoBusca()">${icoT("barras",14)}Baixar planilha resumo</button>
+        <button class="topbar-btn ativo" id="btnBaixarZip" onclick="baixarComprovantesEmLote()" ${comComprovante.length===0?"disabled":""}>${icoT("baixar",14)}Baixar todos os comprovantes (${comComprovante.length})</button>
       </div>
     </div>
     <div id="buscaListaResultados"></div>`;
@@ -118,15 +118,15 @@ function executarBuscaDespesas(){
       <div style="flex:1;min-width:0">
         <p style="font-size:13px;font-weight:600;color:var(--navy)">${escHtml(r.desc)}</p>
         <div class="busca-resultado-meta">
-          <span>📅 ${escHtml(r.data||'—')}</span>
-          <span>📂 ${escHtml(r.cat)}</span>
-          ${r.obs && r.obs!=="—" ? `<span>💬 ${escHtml(r.obs)}</span>` : ""}
+          <span>${icoT("calendario",14)}${escHtml(r.data||'—')}</span>
+          <span>${icoT("pasta",14)}${escHtml(r.cat)}</span>
+          ${r.obs && r.obs!=="—" ? `<span>${icoT("mensagem",14)}${escHtml(r.obs)}</span>` : ""}
         </div>
       </div>
       <div style="text-align:right;flex-shrink:0">
         <p style="font-size:13px;font-weight:700;color:var(--saida)">${fBRL(r.valor)}</p>
         ${temComp
-          ? `<a href="${urlSegura(r.comp)}" target="_blank" rel="noopener noreferrer" style="font-size:11px;color:#0369a1;text-decoration:none;font-weight:600">🔗 Ver comprovante</a>`
+          ? `<a href="${urlSegura(r.comp)}" target="_blank" rel="noopener noreferrer" style="font-size:11px;color:#0369a1;text-decoration:none;font-weight:600">${icoT("link",14)}Ver comprovante</a>`
           : `<span style="font-size:11px;color:var(--muted)">Sem comprovante</span>`}
       </div>`;
     lista.appendChild(item);

@@ -81,7 +81,7 @@ function renderRelatorioConteudo(el){
 
   if(metricas.anterioresTodos.length === 0){
     const aviso = div("rel-banner");
-    aviso.textContent = "📌 " + nm + " é o primeiro mês registrado no sistema — ainda não há meses anteriores para comparar.";
+    aviso.innerHTML = icoT("pino",14) + escHtml(nm + " é o primeiro mês registrado no sistema — ainda não há meses anteriores para comparar.");
     el.appendChild(aviso);
   } else {
     const tbl = div("table-card fade-in");

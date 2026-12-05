@@ -4,10 +4,11 @@
   "private": true,
   "description": "Testes de interface do painel (Supabase simulado, sem tocar em dados reais)",
   "scripts": {
-    "test": "node test_olho.js && node test_enxuto.js && node test_composicao.js && node test_repasse.js && node test_folha_defasada.js && node test_contraste_impressao.js && node smoke.js"
+    "test": "node test_olho.js && node test_enxuto.js && node test_composicao.js && node test_repasse.js && node test_folha_defasada.js && node test_contraste_impressao.js && node test_icones.js && node test_lancamentos.js && node test_exportacao.js && node smoke.js"
   },
   "dependencies": {
     "chart.js": "^4.4.1",
+    "exceljs": "^4.4.0",
     "playwright": "^1.40.0"
   }
 }

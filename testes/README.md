@@ -17,6 +17,9 @@ npm test
 | `test_repasse.js` | Devido × pago (Catedral e Folha). |
 | `test_folha_defasada.js` | Folha paga no mês seguinte; nome da aba. |
 | `test_contraste_impressao.js` | Contraste de cores (WCAG AA) em todas as abas e no login; impressão do relatório (A4, sem menu, 3 cartões lado a lado, pergunta antes de imprimir com valores ocultos). |
+| `test_icones.js` | Nenhum emoji de enfeite nem código de ícone aparecendo como texto, em todas as telas, detalhes e janelas. |
+| `test_lancamentos.js` | Administrador, lançador e leitura: lançar/editar/excluir despesa, validações, mês fechado, entradas da semana, Equipe, fechamento do mês, texto malicioso. |
+| `test_exportacao.js` | Excel do ano e da folha: arquivo, planilhas, somas conferem com o painel, texto com "=" fica como texto. |
 | `smoke.js` | Abre as 7 abas e confirma que não há erro de JavaScript. |
 
 Para testar outra cópia do painel: `HTML_PATH=/caminho/index.html npm test`.

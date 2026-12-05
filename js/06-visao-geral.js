@@ -84,8 +84,8 @@ function avisoFechamento(filtro){
   const nome=x=>MESES_NOME[x.mes-1]+"/"+x.ano, junta=l=>l.map(nome).join(", ").replace(/, ([^,]*)$/," e $1");
   const adm=SOU_ADMIN(), d=document.createElement("div"); d.className="rel-banner"; d.id="avisoFechamento"; d.style.cssText="border-color:#d97706;background:#fffbeb;margin-bottom:14px;flex-direction:column;align-items:flex-start;gap:8px";
   let h="";
-  if(atr.length) h+='<span>⏰ <b>Fechamento pendente:</b> '+escHtml(junta(atr))+(atr.length===1?" já terminou e ainda não tem":" já terminaram e ainda não têm")+' o saldo real informado. '+(adm?'Informe em <b>Conferência → ＋ Lançar fechamento</b>.':'O administrador precisa informar o saldo real.')+'</span>';
-  if(fim.length) h+='<span>📌 <b>'+escHtml(junta(fim))+'</b> está nos últimos dias: no último dia do mês, '+(adm?'informe em <b>Conferência → ＋ Lançar fechamento</b> o total em contas + espécie.':'o administrador fará o fechamento (total em contas + espécie).')+'</span>';
+  if(atr.length) h+='<span>'+icoT("relogio",14)+'<b>Fechamento pendente:</b> '+escHtml(junta(atr))+(atr.length===1?" já terminou e ainda não tem":" já terminaram e ainda não têm")+' o saldo real informado. '+(adm?'Informe em <b>Conferência → '+icoT("mais",14)+'Lançar fechamento</b>.':'O administrador precisa informar o saldo real.')+'</span>';
+  if(fim.length) h+='<span>'+icoT("pino",14)+'<b>'+escHtml(junta(fim))+'</b> está nos últimos dias: no último dia do mês, '+(adm?'informe em <b>Conferência → '+icoT("mais",14)+'Lançar fechamento</b> o total em contas + espécie.':'o administrador fará o fechamento (total em contas + espécie).')+'</span>';
   if(adm){ const alvo=lista[0]; h+='<button class="topbar-btn ativo" id="btnIrFechamento" onclick="irParaAnoAba('+Number(alvo.ano)+',\'conferencia\')">Ir para a Conferência de '+Number(alvo.ano)+'</button>'; }
   d.innerHTML=h; return d;
 }
@@ -93,7 +93,7 @@ function avisoFechamento(filtro){
 function avisoDivergencia(tot){
   if(!tot || !tot.diverge) return null;
   const d=document.createElement("div"); d.className="rel-banner"; d.id="avisoDivergencia"; d.style.cssText="border-color:#c0272d;background:#fff5f5;margin-bottom:14px";
-  d.innerHTML='<span>⚠️ <b>Atenção:</b> os lançamentos detalhados deste mês somam '+fBRL(tot.tela.entradas)+' de entradas e '+fBRL(tot.tela.saidas)+' de saídas, mas o total do banco é '+fBRL(tot.entradas)+' e '+fBRL(tot.saidas)+'. Os totais acima são os do banco. Clique em <b>Atualizar</b>; se continuar assim, avise o administrador.</span>';
+  d.innerHTML='<span>'+icoT("alerta",14)+'<b>Atenção:</b> os lançamentos detalhados deste mês somam '+fBRL(tot.tela.entradas)+' de entradas e '+fBRL(tot.tela.saidas)+' de saídas, mas o total do banco é '+fBRL(tot.entradas)+' e '+fBRL(tot.saidas)+'. Os totais acima são os do banco. Clique em <b>Atualizar</b>; se continuar assim, avise o administrador.</span>';
   return d;
 }
 // ─── DEVIDO × PAGO: repasse à Catedral (10%) e folha de pagamento ───

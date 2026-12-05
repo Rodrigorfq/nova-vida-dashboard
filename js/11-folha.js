@@ -336,7 +336,7 @@ async function exportarFolhaExcel(tipo, btn){
   const mes = folhaMesAtual();
   if(tipo==="mes" && (!mes || !DF[MESES_NOME[mes-1].toUpperCase()])){ mostrarToast("Este mês ainda não tem folha lançada.", true); return; }
   if(tipo==="ano" && !Object.keys(DF).length){ mostrarToast("Este ano ainda não tem folha lançada.", true); return; }
-  const antes = btn ? btn.innerHTML : ""; if(btn){ btn.disabled = true; btn.innerHTML = "⏳ Gerando..."; }
+  const antes = btn ? btn.innerHTML : ""; if(btn){ btn.disabled = true; btn.innerHTML = ""+icoT("relogio",14)+"Gerando..."; }
   try{
     const r = tipo==="mes" ? await montarExcelFolhaMes(mes) : await montarExcelFolhaAno();
     await baixarXlsx(r.wb, r.arquivo);
@@ -352,7 +352,7 @@ function barraFolha(el){
   const bar = div("folha-barra fade-in");
   let html = "";
   if(adm && !FOLHA_SQL){
-    html += '<p class="folha-aviso" style="width:100%">⚠️ Para lançar a folha pelo painel, falta rodar o arquivo <b>migracao_folha_painel.sql</b> no Supabase (SQL Editor). Enquanto isso, a folha continua sendo lida da planilha.</p>';
+    html += '<p class="folha-aviso" style="width:100%">'+icoT("alerta",14)+'Para lançar a folha pelo painel, falta rodar o arquivo <b>migracao_folha_painel.sql</b> no Supabase (SQL Editor). Enquanto isso, a folha continua sendo lida da planilha.</p>';
   } else if(adm){
     html += '<button class="topbar-btn ativo" id="btnFolhaMes" onclick="abrirFolha()">'+icoT(tem?"editar":"mais",14)+(tem?"Editar folha de ":"Lançar folha de ")+MESES_NOME[mes-1]+'</button>'
       +'<button class="topbar-btn" id="btnFolhaParam" onclick="abrirParamFolha('+ANO+')">'+icoT("config",14)+'Valores por dia de '+ANO+'</button>';
@@ -381,7 +381,7 @@ function folhaCardHtml(f, d){
       <span class="func-avatar" style="background:${cor.bg};width:30px;height:30px;font-size:14px">${n.charAt(0).toUpperCase()}</span>
       <div><b>${n}</b><span class="fp-vinc">${rotuloVinculo(f.nome)}</span></div>
       <div class="fp-res-top"><i>A pagar (saldo)</i><b class="fp-saldo">R$ 0,00</b></div>
-      <button type="button" class="topbar-btn fp-mini fp-tirar" title="Tira esta pessoa da folha deste mês (não apaga o cadastro dela)" onmousedown="event.preventDefault()" onclick="folhaTirar(this)">✕ Tirar do mês</button>
+      <button type="button" class="topbar-btn fp-mini fp-tirar" title="Tira esta pessoa da folha deste mês (não apaga o cadastro dela)" onmousedown="event.preventDefault()" onclick="folhaTirar(this)">${icoT("fechar",14)}Tirar do mês</button>
     </div>
     <div class="fp-grid">
       ${campo("fp-sal", hon ? "Honorário do mês (R$)" : "Salário líquido do contador (R$)", d ? numBRouVazio(d.salario) : "", 'oninput="folhaRecalc()"')}
@@ -397,19 +397,19 @@ function folhaCardHtml(f, d){
       <label><input type="checkbox" class="fp-chk-tr" ${f.tr?"":"checked"} onchange="folhaFlag(this,'tra')"> Cartão de transporte (sem transporte)</label>
     </div>`}
     <div class="fp-flags"><label><input type="checkbox" class="fp-chk-at" ${f.ativo?"":"checked"}> Saiu da folha (não aparece nos meses seguintes)</label></div>
-    <div class="fp-vales"><div class="fp-vales-hdr"><span>Vales do mês</span><button type="button" class="topbar-btn fp-mini" onmousedown="event.preventDefault()" onclick="folhaAddVale(this)">＋ vale</button></div><div class="fp-vales-lista">${vales}</div></div>
+    <div class="fp-vales"><div class="fp-vales-hdr"><span>Vales do mês</span><button type="button" class="topbar-btn fp-mini" onmousedown="event.preventDefault()" onclick="folhaAddVale(this)">${icoT("mais",14)}vale</button></div><div class="fp-vales-lista">${vales}</div></div>
     <div class="fp-sep">
-      <p class="fp-sep-tit">💳 Pagar separado</p>
+      <p class="fp-sep-tit">${icoT("cartao",14)}Pagar separado</p>
       <div class="fp-sep-l"><span>Salário a pagar${hon?"":" (líquido + benefícios − vales)"}</span><b class="fp-r-saldo">R$ 0,00</b></div>
-      <div class="fp-sep-l"><span>🏖 Férias</span><b class="fp-r-fer">R$ 0,00</b></div>
-      <div class="fp-sep-l"><span>🎄 13º</span><b class="fp-r-13">R$ 0,00</b></div>
-      <div class="fp-sep-l"><span>➕ Ajuda</span><b class="fp-r-aju">R$ 0,00</b></div>
+      <div class="fp-sep-l"><span>${icoT("sol",14)}Férias</span><b class="fp-r-fer">R$ 0,00</b></div>
+      <div class="fp-sep-l"><span>${icoT("calendario",14)}13º</span><b class="fp-r-13">R$ 0,00</b></div>
+      <div class="fp-sep-l"><span>${icoT("mais",14)}Ajuda</span><b class="fp-r-aju">R$ 0,00</b></div>
       <div class="fp-sep-l fp-soma"><span>Soma de tudo (só para conferir)</span><b class="fp-r-soma">R$ 0,00</b></div>
     </div>
   </div>`;
 }
 function folhaValeHtml(dataISO, valor){
-  return `<div class="fp-vale"><input type="date" class="ent-sel fp-vd" min="2000-01-01" max="2100-12-31" value="${dataISO||""}" aria-label="Data do vale"><input class="ent-sel fp-vv" inputmode="decimal" autocomplete="off" placeholder="Valor" value="${valor?numBR(valor):""}" oninput="folhaRecalc()" aria-label="Valor do vale"><button type="button" class="topbar-btn fp-mini" title="Tirar este vale" onmousedown="event.preventDefault()" onclick="this.parentNode.remove();folhaRecalc()">✕</button></div>`;
+  return `<div class="fp-vale"><input type="date" class="ent-sel fp-vd" min="2000-01-01" max="2100-12-31" value="${dataISO||""}" aria-label="Data do vale"><input class="ent-sel fp-vv" inputmode="decimal" autocomplete="off" placeholder="Valor" value="${valor?numBR(valor):""}" oninput="folhaRecalc()" aria-label="Valor do vale"><button type="button" class="topbar-btn fp-mini" title="Tirar este vale" onmousedown="event.preventDefault()" onclick="this.parentNode.remove();folhaRecalc()">${icoT("fechar",14)}</button></div>`;
 }
 function folhaTirar(btn){   // a pessoa não faz parte da folha deste mês: some da ficha e, ao salvar, os lançamentos dela neste mês são apagados
   const card = btn.closest(".fp-card"), nome = card.dataset.nome;
@@ -469,8 +469,8 @@ function folhaDiasHint(){
     +(dias!==sug.dias ? ' <button type="button" class="desp-usar" onmousedown="event.preventDefault()" onclick="folhaUsarDias('+sug.dias+')">usar '+sug.dias+'</button>' : "")
     +'<br><span style="color:var(--muted)">Carnaval, Corpus Christi e feriados do Rio não são descontados — ajuste o número se precisar.</span>';
   $("folhaParamInfo").innerHTML = pa
-    ? `Valor por dia em ${E.bano}: alimentação <b>${fBRL(pa.al)}</b> · transporte <b>${fBRL(pa.tr)}</b> <button type="button" class="desp-usar" onmousedown="event.preventDefault()" onclick="abrirParamFolha(${E.bano})">⚙ alterar</button>`
-    : `<span style="color:var(--saida)">Ainda não há valor por dia para ${E.bano}.</span> <button type="button" class="desp-usar" onmousedown="event.preventDefault()" onclick="abrirParamFolha(${E.bano})">⚙ definir valores de ${E.bano}</button>`;
+    ? `Valor por dia em ${E.bano}: alimentação <b>${fBRL(pa.al)}</b> · transporte <b>${fBRL(pa.tr)}</b> <button type="button" class="desp-usar" onmousedown="event.preventDefault()" onclick="abrirParamFolha(${E.bano})">${icoT("config",14)}alterar</button>`
+    : `<span style="color:var(--saida)">Ainda não há valor por dia para ${E.bano}.</span> <button type="button" class="desp-usar" onmousedown="event.preventDefault()" onclick="abrirParamFolha(${E.bano})">${icoT("config",14)}definir valores de ${E.bano}</button>`;
 }
 function folhaUsarDias(n){ $("folhaDias").value = n; folhaAutoTudo(); }
 
@@ -498,7 +498,7 @@ function folhaRecalc(){
     Object.keys(T).forEach(k=>{ T[k] += c[k]||0; });
   });
   Object.keys(T).forEach(k=>{ T[k] = r2(T[k]); });
-  $("folhaTotais").innerHTML = `<span>Salários a pagar: <b>${fBRL(T.saldo)}</b></span><span>🏖 Férias: <b>${fBRL(T.fer)}</b></span><span>🎄 13º: <b>${fBRL(T.p13)}</b></span><span>➕ Ajuda: <b>${fBRL(T.aju)}</b></span><span class="geral">Soma de tudo: <b>${fBRL(T.soma)}</b></span>`;
+  $("folhaTotais").innerHTML = `<span>Salários a pagar: <b>${fBRL(T.saldo)}</b></span><span>${icoT("sol",14)}Férias: <b>${fBRL(T.fer)}</b></span><span>${icoT("calendario",14)}13º: <b>${fBRL(T.p13)}</b></span><span>${icoT("mais",14)}Ajuda: <b>${fBRL(T.aju)}</b></span><span class="geral">Soma de tudo: <b>${fBRL(T.soma)}</b></span>`;
 }
 
 function abrirFolha(){
@@ -809,7 +809,7 @@ function renderFolhaVisao(el, mesNome, mesDados){
           <div class="sep-l"><span>${f.vinculo==="honorario"?"Honorário":"Salário a pagar"}</span><b>${fBRL(f.saldo||0)}</b></div>
           ${f.ferias>0?`<div class="sep-l"><span>${icoT("sol",13)}Férias</span><b>${fBRL(f.ferias)}</b></div>`:""}
           ${f.parte13>0?`<div class="sep-l"><span>${icoT("calendario",13)}13°</span><b>${fBRL(f.parte13)}</b></div>`:""}
-          ${f.ajuda>0?`<div class="sep-l"><span>➕ Ajuda</span><b>${fBRL(f.ajuda)}</b></div>`:""}
+          ${f.ajuda>0?`<div class="sep-l"><span>${icoT("mais",14)}Ajuda</span><b>${fBRL(f.ajuda)}</b></div>`:""}
           <div class="sep-l sep-soma"><span>Soma de tudo (conferência)</span><b>${fBRL((f.saldo||0)+(f.ferias||0)+(f.parte13||0)+(f.ajuda||0))}</b></div>
         </div>`:""}
         ${(f.valesHist||[]).length>0?`<div class="func-vales-badge">${icoT("lista",13)}${(f.valesHist||[]).length} vale(s) no mês</div>`:""}

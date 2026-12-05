@@ -25,14 +25,14 @@ function acoesDespesaHtml(l, temComp){
   if(!PODE_LANCAR()) return "";
   const estilo = `margin-top:10px;${temComp?'':'border-top:1px solid var(--border);padding-top:10px;'}`;
   if(mesBloqueadoPraMim(MESES_NOME.indexOf(getMesNome())+1))
-    return `<div class="lanc-acoes lanc-fechado" style="${estilo};font-size:12px;color:var(--muted)">🔒 Mês fechado: só o administrador altera.</div>`;
+    return `<div class="lanc-acoes lanc-fechado" style="${estilo};font-size:12px;color:var(--muted)">${icoT("cadeado",14)}Mês fechado: só o administrador altera.</div>`;
   return `<div class="lanc-acoes" style="${estilo}">
         <button class="comp-btn btn-editar-desp" onclick="abrirDespesa('${escHtml(l.codigo)}')">
-          <span class="comp-btn-icon">✎</span>
+          <span class="comp-btn-icon">${icoT("editar",14)}</span>
           Editar
         </button>
         ${SOU_ADMIN() ? `<button class="comp-btn btn-excluir-desp" style="border-color:var(--saida2);color:var(--saida)" onclick="excluirDespesa('${escHtml(l.codigo)}',this)">
-          <span class="comp-btn-icon">🗑</span>
+          <span class="comp-btn-icon">${icoT("lixeira",14)}</span>
           Excluir
         </button>` : ""}
       </div>`;

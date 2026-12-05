@@ -124,10 +124,10 @@ Todas são idempotentes (podem ser repetidas sem estragar nada). Depois publique
 
 ## Testes
 
-Testes automáticos de interface, com um Supabase simulado (sem tocar em dados reais), ficam em `testes/`:
-login e sessão, mostrar/ocultar valores, Visão Geral (comparativos, devido × pago, composição das entradas), Entradas, Saídas, Equipe e Folha (folha paga no mês seguinte) e uma varredura das 7 abas sem erro de JavaScript. Detalhes em `testes/README.md`.
+Testes automáticos de interface, com um Supabase simulado (sem tocar em dados reais), ficam em `testes/` (`npm install` e `npm test`): **105 verificações** em 9 arquivos, mais uma varredura de navegação (`smoke.js`).
+Cobrem login e sessão, mostrar/ocultar valores, Visão Geral (comparativos, devido × pago, composição das entradas), Entradas, Saídas, lançar/editar/excluir despesas e entradas, fechamento do mês, Equipe, os três papéis (administrador, lançador, leitura), mês fechado, exportação para Excel, contraste de cores, impressão e uma varredura das 7 abas sem erro de JavaScript. Detalhes em `testes/README.md`.
 
-> Observação honesta: a suíte maior usada nas etapas anteriores (~280 verificações de interface, banco, segurança e Drive) não foi preservada; a de hoje cobre as telas e regras novas e a navegação geral. Reconstituir a cobertura de lançamentos, papéis e exportação é um passo futuro.
+> Limites: o banco é simulado — as regras reais do PostgreSQL (papéis, RLS, mês fechado no servidor) e o Apps Script do Drive **não** são testados aqui; a suíte antiga que cobria isso não foi preservada. Folha (lançar folha do mês, vales, valores por dia) ainda não tem teste de gravação.
 
 ---
 

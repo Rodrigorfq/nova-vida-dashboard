@@ -71,7 +71,7 @@ function entradaPreencher(){
     i.value = v ? v.toFixed(2).replace(".",",") : "";
   });
   $("entMsg").textContent = ""; $("entSalvar").disabled = false; $("entSalvar").textContent = "Salvar semana";
-  if(mesBloqueadoPraMim(mes)){ $("entSalvar").disabled = true; $("entMsg").style.color = "var(--saida)"; $("entMsg").textContent = "🔒 "+AVISO_MES_FECHADO; }
+  if(mesBloqueadoPraMim(mes)){ $("entSalvar").disabled = true; $("entMsg").style.color = "var(--saida)"; $("entMsg").innerHTML = icoT("cadeado",14)+escHtml(AVISO_MES_FECHADO); }
   entradaTotais();
 }
 // Lê a grade: devolve {linhas, erro, totais}. Vazio = 0; número inválido ou negativo = erro naquele campo.
@@ -160,12 +160,12 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape" && $("entModal") &
 function renderEntradas(el){
   const ek=getEntKey(MES); const ent=ek?DE[ek]:null; const nm=getMesNome();
   if(!ent){
-    el.innerHTML=`<div class="error-state"><p class="error-title">Dados de entradas não disponíveis para ${nm}</p><p class="error-text">${PODE_LANCAR()?"Use o botão abaixo para lançar a primeira semana.":"Ainda não há entradas lançadas neste mês."}</p>${PODE_LANCAR()?'<button class="topbar-btn ativo" id="btnLancarSemana" onclick="abrirEntradaSemana()">＋ Lançar semana</button>':""}</div>`;
+    el.innerHTML=`<div class="error-state"><p class="error-title">Dados de entradas não disponíveis para ${nm}</p><p class="error-text">${PODE_LANCAR()?"Use o botão abaixo para lançar a primeira semana.":"Ainda não há entradas lançadas neste mês."}</p>${PODE_LANCAR()?'<button class="topbar-btn ativo" id="btnLancarSemana" onclick="abrirEntradaSemana()">'+icoT("mais",14)+'Lançar semana</button>':""}</div>`;
     return;
   }
   const t=ent.total;
   if(PODE_LANCAR()){
-    const ac=div("geral-acoes"); ac.innerHTML='<button class="topbar-btn ativo" id="btnLancarSemana" onclick="abrirEntradaSemana()">＋ Lançar semana</button>';
+    const ac=div("geral-acoes"); ac.innerHTML='<button class="topbar-btn ativo" id="btnLancarSemana" onclick="abrirEntradaSemana()">'+icoT("mais",14)+'Lançar semana</button>';
     el.appendChild(ac);
   }
 
@@ -210,7 +210,7 @@ function renderEntradas(el){
     const c=div("semana-card");
     c.innerHTML=`
       <div class="semana-card-hdr">
-        <div><p class="semana-card-title">${nome}${(PODE_LANCAR() && !mesBloqueadoPraMim(MESES_NOME.indexOf(getMesNome())+1))?`<button class="topbar-btn semana-edit" data-semana="${parseInt(nome.replace(/\D/g,""),10)}" onclick="abrirEntradaSemana(${MESES_NOME.indexOf(getMesNome())+1},${parseInt(nome.replace(/\D/g,""),10)})" title="Alterar ${nome}">✎ Editar</button>`:""}</p><p class="semana-card-period">${sem.periodo||""}</p></div>
+        <div><p class="semana-card-title">${nome}${(PODE_LANCAR() && !mesBloqueadoPraMim(MESES_NOME.indexOf(getMesNome())+1))?`<button class="topbar-btn semana-edit" data-semana="${parseInt(nome.replace(/\D/g,""),10)}" onclick="abrirEntradaSemana(${MESES_NOME.indexOf(getMesNome())+1},${parseInt(nome.replace(/\D/g,""),10)})" title="Alterar ${nome}">${icoT("editar",14)}Editar</button>`:""}</p><p class="semana-card-period">${sem.periodo||""}</p></div>
         <p class="semana-card-total">${fBRL(tot)}</p>
       </div>
       <div class="semana-card-body">

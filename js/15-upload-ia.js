@@ -16,7 +16,7 @@ function resetIAPanel(){
   const input = document.getElementById("iaFileInput");
   if(input) input.value = "";
   const dz = document.getElementById("iaDropzoneText");
-  if(dz) dz.innerHTML = "📤 Clique para selecionar a foto ou PDF do comprovante";
+  if(dz) dz.innerHTML = ""+icoT("enviar",14)+"Clique para selecionar a foto ou PDF do comprovante";
   const listaDrive = document.getElementById("iaListaDrive");
   if(listaDrive) listaDrive.innerHTML = "";
 }
@@ -55,7 +55,7 @@ function renderizarListaComCheckbox(lista, todos){
     const item = div("comp-arq-item");
     item.style.margin = "6px";
     item.style.cursor = "default";
-    const icone = arq.tipo.includes("pdf") ? "📄" : arq.tipo.includes("image") ? "🖼" : "📎";
+    const icone = arq.tipo.includes("pdf") ? icoT("arquivo",14) : arq.tipo.includes("image") ? icoT("imagem",14) : icoT("clipe",14);
     item.innerHTML = `
       <input type="checkbox" class="arq-checkbox" data-id="${escHtml(arq.id)}" style="margin-right:8px;flex-shrink:0;width:17px;height:17px;cursor:pointer">
       <span class="comp-arq-icon">${icone}</span>
@@ -69,7 +69,7 @@ function renderizarListaComCheckbox(lista, todos){
 
   const btnWrap = div("");
   btnWrap.style.marginTop = "8px";
-  btnWrap.innerHTML = `<button class="comp-btn-vincular" id="btnEnviarSelecionados" style="width:100%;justify-content:center;display:flex" onclick="enviarArquivosSelecionadosParaRevisao()">📤 Enviar selecionados para revisão</button>`;
+  btnWrap.innerHTML = `<button class="comp-btn-vincular" id="btnEnviarSelecionados" style="width:100%;justify-content:center;display:flex" onclick="enviarArquivosSelecionadosParaRevisao()">${icoT("enviar",14)}Enviar selecionados para revisão</button>`;
   lista.appendChild(btnWrap);
 }
 
@@ -135,7 +135,7 @@ async function analisarArquivoDriveIA(fileId, nome){
     IA_STATE.linkComprovanteExistente = json.linkComprovante;
     IA_STATE.nomeArquivo = json.nomeArquivo || nome;
     const dz = document.getElementById("iaDropzoneText");
-    if(dz) dz.innerHTML = "📁 " + IA_STATE.nomeArquivo + "<br><span style='font-size:11px;color:var(--entrada)'>✅ Lido do Drive com sucesso — confira os dados abaixo</span>";
+    if(dz) dz.innerHTML = ""+icoT("pasta",14)+"" + IA_STATE.nomeArquivo + "<br><span style='font-size:11px;color:var(--entrada)'>"+icoT("certo",14)+"Lido do Drive com sucesso — confira os dados abaixo</span>";
     renderFormExtraidoIA(json.dados);
   }catch(e){
     if(resultado) resultado.innerHTML = `<div class="error-state" style="margin:12px 0 0"><p class="error-title">Erro de conexão</p><p class="error-text">${escHtml(e.message)}</p></div>`;
@@ -152,7 +152,7 @@ function selecionarArquivoIA(input){
   reader.onload = function(e){
     IA_STATE.base64 = e.target.result.split(",")[1];
     const dz = document.getElementById("iaDropzoneText");
-    if(dz) dz.innerHTML = "📄 " + file.name + "<br><span style='font-size:11px;color:var(--muted)'>Analisando com IA...</span>";
+    if(dz) dz.innerHTML = ""+icoT("arquivo",14)+"" + file.name + "<br><span style='font-size:11px;color:var(--muted)'>Analisando com IA...</span>";
     analisarViaIA();
   };
   reader.onerror = function(){ mostrarToast("❌ Não foi possível ler o arquivo.", true); };
@@ -177,7 +177,7 @@ async function analisarViaIA(){
 
     IA_STATE.dadosExtraidos = json.dados;
     const dz = document.getElementById("iaDropzoneText");
-    if(dz) dz.innerHTML = "📄 " + IA_STATE.nomeArquivo + "<br><span style='font-size:11px;color:var(--entrada)'>✅ Lido com sucesso — confira os dados abaixo</span>";
+    if(dz) dz.innerHTML = ""+icoT("arquivo",14)+"" + IA_STATE.nomeArquivo + "<br><span style='font-size:11px;color:var(--entrada)'>"+icoT("certo",14)+"Lido com sucesso — confira os dados abaixo</span>";
     renderFormExtraidoIA(json.dados);
   }catch(e){
     if(resultado) resultado.innerHTML = `<div class="error-state" style="margin:12px 0 0"><p class="error-title">Erro de conexão</p><p class="error-text">${escHtml(e.message)}</p></div>`;
@@ -191,7 +191,7 @@ function renderFormExtraidoIA(dados){
   const esc = s => String(s||"").replace(/"/g,"&quot;");
   resultado.innerHTML = `
     <div style="background:var(--accent2);border:1px solid #c7d2fe;border-radius:var(--r);padding:16px;margin-top:12px">
-      <p style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:12px">🤖 Dados extraídos pela IA — confira e corrija se precisar</p>
+      <p style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:12px">${icoT("faiscas",14)}Dados extraídos pela IA — confira e corrija se precisar</p>
       <div class="ia-form-grid">
         <div class="ia-form-group">
           <label class="ia-form-label">Data</label>
@@ -224,7 +224,7 @@ function renderFormExtraidoIA(dados){
       </div>
       <div style="display:flex;gap:8px;margin-top:14px">
         <button class="comp-btn-cancel" style="background:var(--white);border:1px solid var(--border);color:var(--slate)" onclick="resetIAPanel()">Cancelar</button>
-        <button class="comp-btn-vincular" id="btnSalvarIA" onclick="salvarViaIA()">✅ Confirmar e Lançar</button>
+        <button class="comp-btn-vincular" id="btnSalvarIA" onclick="salvarViaIA()">${icoT("certo",14)}Confirmar e Lançar</button>
       </div>
     </div>`;
 }

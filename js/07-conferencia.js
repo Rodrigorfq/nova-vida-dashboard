@@ -131,7 +131,7 @@ function renderConferencia(el){
 
   { const av=avisoFechamento(x=>x.ano===ANO); if(av) el.appendChild(av); }
   const aviso=div("rel-banner fade-in");
-  aviso.innerHTML=`<span>🧮 <b>Como ler:</b> ${SOU_ADMIN()?"clique em <b>＋ Lançar fechamento</b> e informe":"no fim de cada mês o administrador informa"} o <b>total em contas + espécie no último dia do mês</b> (sem o que você controla à mão). O <b>Esperado</b> é o total do fechamento anterior + o resultado dos meses desde então${inicio?` (o controle começa em <b>${inicio}</b>)`:""}. A <b>Diferença</b> é Real − Esperado: quanto aquele mês não fechou. O primeiro fechamento é só o <b>ponto de partida</b>.</span>`;
+  aviso.innerHTML=`<span>${icoT("balanca",14)}<b>Como ler:</b> ${SOU_ADMIN()?"clique em <b>"+icoT("mais",14)+"Lançar fechamento</b> e informe":"no fim de cada mês o administrador informa"} o <b>total em contas + espécie no último dia do mês</b> (sem o que você controla à mão). O <b>Esperado</b> é o total do fechamento anterior + o resultado dos meses desde então${inicio?` (o controle começa em <b>${inicio}</b>)`:""}. A <b>Diferença</b> é Real − Esperado: quanto aquele mês não fechou. O primeiro fechamento é só o <b>ponto de partida</b>.</span>`;
   el.appendChild(aviso);
 
   const hero=div("hero-finance fade-in"); hero.style.marginTop="16px";
@@ -178,7 +178,7 @@ function renderConferencia(el){
 
   const sec=div("fade-in"); sec.style.marginTop="20px";
   sec.innerHTML='<div class="section-hdr"><div><p class="section-title">Mês a mês</p><p class="section-sub">Cada linha mostra quanto aquele mês não fechou</p></div>'
-    +(SOU_ADMIN()?'<button class="topbar-btn ativo" id="btnLancarFech" onclick="abrirFechamento()">＋ Lançar fechamento</button>':'')+'</div>';
+    +(SOU_ADMIN()?'<button class="topbar-btn ativo" id="btnLancarFech" onclick="abrirFechamento()">'+icoT("mais",14)+'Lançar fechamento</button>':'')+'</div>';
   const card=div("table-card conf-tabela"); card.style.overflowX="auto";
   const linhas = RES.map(r=>{
     const c = confPor[r.mes];
@@ -187,7 +187,7 @@ function renderConferencia(el){
       + (c&&c.observacao?`<div style="font-size:11.5px;color:var(--muted);font-weight:400;margin-top:2px;white-space:normal;max-width:280px">${escHtml(c.observacao)}</div>`:"");
     const comum = `<td>${nome}</td><td class="td-right td-green">${fBRL(r.entradas)}</td><td class="td-right td-red">${fBRL(r.saidas)}</td>
       <td class="td-right ${r.saldo>=0?"td-green":"td-red"}">${fBRL(r.saldo)}</td>`;
-    const acao = SOU_ADMIN() ? `<td class="td-right"><button class="topbar-btn fech-acao" data-mes="${r.mes}" onclick="abrirFechamento(${r.mes})" title="${c?"Alterar":"Lançar"} o fechamento de ${MESES_NOME[r.mes-1]}">${c?"✎ Editar":"＋ Lançar"}</button></td>` : "";
+    const acao = SOU_ADMIN() ? `<td class="td-right"><button class="topbar-btn fech-acao" data-mes="${r.mes}" onclick="abrirFechamento(${r.mes})" title="${c?"Alterar":"Lançar"} o fechamento de ${MESES_NOME[r.mes-1]}">${c?""+icoT("editar",14)+"Editar":""+icoT("mais",14)+"Lançar"}</button></td>` : "";
     if(!c) return `<tr>${comum}<td class="td-right" colspan="3" style="color:var(--muted);font-size:12px">sem fechamento</td>${acao}</tr>`;
     if(c.primeiro_fechamento) return `<tr>${comum}<td class="td-right" style="color:var(--muted)">—</td><td class="td-right td-green">${fBRL(c.saldo_real)}</td><td class="td-right" style="color:var(--muted)">—</td>${acao}</tr>`;
     const sit = situacaoConf(c.variacao_no_mes);
