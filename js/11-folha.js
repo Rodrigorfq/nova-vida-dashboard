@@ -65,6 +65,7 @@ function renderFolhaAtual(){
 // ═════════════════════════════════════════════════════════════════════════════
 let FUNCS = [];            // [{id, nome, vinculo, al, tr, ativo}]  (al/tr = recebe alimentação / transporte)
 let PARAM_FOLHA = {};      // ano -> {al, tr}   (valor POR DIA)
+let FOLHA_DEZ_ANT = null;   // total da folha de dezembro do ano anterior (base do devido × pago de janeiro); null = não há lançamento
 let DIAS_TRAB = {};        // "ano-mes" -> dias trabalhados naquele mês
 let FOLHA_SQL = true;      // false = o SQL migracao_folha_painel.sql ainda não foi rodado
 let FOLHA_EST = null;      // estado do formulário aberto
@@ -90,6 +91,13 @@ async function buscarFuncionarios(){
     catch(e){ ultimo = e; if(e.status && e.status!==400) throw e; }
   }
   throw ultimo;
+}
+async function buscarFolhaDezAnterior(){
+  FOLHA_DEZ_ANT = null;
+  try{
+    const rows = await dbGetTudo("folha_mensal?select=total&ano=eq."+(ANO-1)+"&mes=eq.12");
+    if(rows.length) FOLHA_DEZ_ANT = r2(rows.reduce((s,r)=>s+(Number(r.total)||0),0));
+  }catch(e){ FOLHA_DEZ_ANT = null; }   // sem a base, janeiro continua aparecendo como "sem base"
 }
 async function buscarParamsDias(){
   const [pf, dt] = await Promise.all([

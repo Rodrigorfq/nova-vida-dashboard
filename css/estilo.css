@@ -1245,7 +1245,7 @@ td.val-oculto { pointer-events: auto; }   /* valor borrado numa linha clicável 
 
 .lanc-meta { display: flex; flex-direction: column; gap: 5px; }
 .lanc-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
-.lanc-row-label { color: var(--muted); width: 90px; flex-shrink: 0; }
+.lanc-row-label { color: var(--muted); width: 112px; flex-shrink: 0; white-space: nowrap; }
 .lanc-row-val { color: var(--slate); font-weight: 500; }
 
 /* comp-drop removido — comprovantes via Drive */

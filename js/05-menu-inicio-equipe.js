@@ -217,8 +217,8 @@ function cardComprovantesInicio(){
 // ── EQUIPE (só administrador): quem entra no painel e com qual papel ──
 let EQUIPE = [], EQ_EDITANDO = null;
 const DESC_PAPEL = {
-  admin:    "Faz tudo: lança, corrige e exclui; fecha o mês; cuida da folha; abre o ano; cadastra a equipe.",
-  lancador: "Lança e corrige despesas e entradas. Não exclui nada, não mexe em mês já fechado, na folha, no fechamento nem na equipe. Tudo fica no histórico com o nome de quem mexeu.",
+  admin:    "Faz tudo: lança, corrige e exclui; fecha o mês; cuida da folha; abre o ano; cadastra os acessos.",
+  lancador: "Lança e corrige despesas e entradas. Não exclui nada, não mexe em mês já fechado, na folha, no fechamento nem nos acessos. Tudo fica no histórico com o nome de quem mexeu.",
   leitura:  "Só vê o painel (resumos, gráficos, relatórios e comprovantes)."
 };
 function renderEquipe(el){
@@ -226,7 +226,7 @@ function renderEquipe(el){
   box.innerHTML = `
     <div style="margin-bottom:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between">
       <div>
-        <p style="font-size:18px;font-weight:800;color:var(--navy)">Equipe</p>
+        <p style="font-size:18px;font-weight:800;color:var(--navy)">Acessos</p>
         <p style="font-size:13px;color:var(--muted);margin-top:2px">Quem pode entrar no painel e o que cada pessoa pode fazer.</p>
       </div>
       <button class="topbar-btn ativo" id="btnEquipeNova" onclick="abrirEquipeModal()">${icoT("mais",14)}Adicionar pessoa</button>
@@ -248,7 +248,7 @@ async function carregarEquipe(){
     EQUIPE = await dbEscrever("POST", "rpc/listar_equipe", {}, "return=representation");
     if(!Array.isArray(EQUIPE)) EQUIPE = [];
   }catch(e){
-    if(lista) lista.innerHTML = `<div class="error-state"><p class="error-title">Não consegui carregar a equipe</p><p class="error-text">${/does not exist|Could not find|404|PGRST202/i.test((e.message||"")+" "+e.status) ? "O banco ainda não tem a parte da equipe. Rode o arquivo <b>migracao_lancador.sql</b> no Supabase (SQL Editor)." : escHtml(e.message||"erro")}</p></div>`;
+    if(lista) lista.innerHTML = `<div class="error-state"><p class="error-title">Não consegui carregar os acessos</p><p class="error-text">${/does not exist|Could not find|404|PGRST202/i.test((e.message||"")+" "+e.status) ? "O banco ainda não tem a parte da equipe. Rode o arquivo <b>migracao_lancador.sql</b> no Supabase (SQL Editor)." : escHtml(e.message||"erro")}</p></div>`;
     return;
   }
   if(!lista) return;
@@ -513,7 +513,7 @@ async function carregarTudo(){
       if(!ANOS.length) ANOS=[ANO];
     }
     const a = "ano=eq."+ANO;
-    const [saidas, cats, entradas, semanas, folha, funcs, vales, resumo, saldos, _paramsDias] = await Promise.all([
+    const [saidas, cats, entradas, semanas, folha, funcs, vales, resumo, saldos, _paramsDias, _dezAnt] = await Promise.all([
       dbGetTudo("saidas?select="+SAIDAS_CAMPOS+"&"+a+"&excluido_em=is.null&"+SAIDAS_ORDEM),
       dbGetTudo("categorias?select=nome_bruto,grupo&order=nome_bruto"),
       dbGetTudo("entradas?select=mes,semana,culto,tipo,valor&"+a+"&order=mes,semana,culto,tipo"),
@@ -524,6 +524,7 @@ async function carregarTudo(){
       dbGetTudo("folha_resumo?select=mes,total_geral_planilha&"+a+"&order=mes"),
       carregarSaldos(),
       buscarParamsDias(),
+      buscarFolhaDezAnterior(),
     ]);
     FUNCS = montarFuncs(funcs);
     RES = saldos.res; CONF = saldos.conf; INICIO_CONTROLE = saldos.inicio;

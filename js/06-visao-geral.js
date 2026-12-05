@@ -101,10 +101,10 @@ function avisoDivergencia(tot){
 // Pago = o que foi lançado em Saídas na categoria "Dízimo Aliança" (repasse) e "Funcionários" (salários).
 // Catedral: o PIX sai toda segunda e, quando o mês termina antes da segunda, o da última semana sai dentro do próprio mês →
 // a situação compara o MÊS com ele mesmo. Folha: o salário é pago no MÊS SEGUINTE → o pago de um mês é comparado com a folha do mês
-// anterior (defasagem 1). Em janeiro a folha de dezembro é do ano anterior (não carregada): fica "sem base", sem inventar número.
+// anterior (defasagem 1). Em janeiro a base é a folha de dezembro do ano anterior (FOLHA_DEZ_ANT); sem esse lançamento fica "sem base", sem inventar número.
 const ITENS_DEVIDO = [
   { id:"catedral", rotulo:"Catedral (10% de cultos + PIX)", cat:"Dízimo Aliança", base:"mes", devido:m=>{ const k=getEntKey("Despesas "+MESES_NOME[m-1]); const e=k?DE[k]:null; return r2(Number(e&&e.total&&e.total.catedral)||0); } },
-  { id:"folha",    rotulo:"Folha de pagamento (mês anterior)", cat:"Funcionários", base:"mes", defasagem:1, devido:m=>{ if(m-1<1) return null; return r2(Number((DF[MESES_NOME[m-2].toUpperCase()]||{}).totalGeral)||0); } },
+  { id:"folha",    rotulo:"Folha de pagamento (mês anterior)", cat:"Funcionários", base:"mes", defasagem:1, devido:m=>{ if(m-1<1) return FOLHA_DEZ_ANT; return r2(Number((DF[MESES_NOME[m-2].toUpperCase()]||{}).totalGeral)||0); } },
 ];
 function pagoNaCategoria(mes, nomeCat){
   const d=DD["Despesas "+MESES_NOME[mes-1]]; if(!d) return 0;
@@ -154,7 +154,7 @@ function renderRepasseFolha(el){
     det.appendChild(tb); rotularTabela(tb.querySelector("table"));
   });
   sec.appendChild(det);
-  sec.appendChild(notaSaldo("Diferença = pago − devido (negativo = falta pagar). Catedral: o PIX sai toda segunda e, quando o mês termina antes da segunda, o da última semana sai dentro do próprio mês; por isso a situação compara o mês com ele mesmo. Folha: o salário é pago no mês seguinte, então o pago de um mês é comparado com a folha do mês anterior (a folha de "+nm+" será paga no mês seguinte e ainda não conta como falta). Em janeiro não há a folha de dezembro do ano anterior carregada, por isso aparece “sem base”. O Extra 5% não entra aqui: só é separado quando há abertura no mês."+(parcial?" "+nm+" ainda está em andamento: o que entrou desde a última segunda ainda será enviado, então o devido do mês ainda pode crescer.":"")));
+  sec.appendChild(notaSaldo("Diferença = pago − devido (negativo = falta pagar). Catedral: o PIX sai toda segunda e, quando o mês termina antes da segunda, o da última semana sai dentro do próprio mês; por isso a situação compara o mês com ele mesmo. Folha: o salário é pago no mês seguinte, então o pago de um mês é comparado com a folha do mês anterior (a folha de "+nm+" será paga no mês seguinte e ainda não conta como falta). Em janeiro a base é a folha de dezembro do ano anterior; se ela não estiver lançada, aparece “sem base”. O Extra 5% não entra aqui: só é separado quando há abertura no mês."+(parcial?" "+nm+" ainda está em andamento: o que entrou desde a última segunda ainda será enviado, então o devido do mês ainda pode crescer.":"")));
   el.appendChild(sec);
 }
 // ─── COMPARATIVOS: este mês × mês anterior × mesmo mês do ano passado × média dos 3 meses anteriores ───

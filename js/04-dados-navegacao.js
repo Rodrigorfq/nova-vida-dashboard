@@ -421,7 +421,7 @@ async function somarAnosAbertos(lista){
 
 // ─── NAVEGAÇÃO: Início → Ano → Mês ───
 const TITULOS = {
-  equipe:      ["Equipe","Quem acessa o painel e o que cada pessoa pode fazer"],
+  equipe:      ["Acessos","Quem acessa o painel e o que cada pessoa pode fazer"],
   inicio:      ["Início","Bem-vindo ao financeiro da Igreja"],
   ano:         ["Visão do Ano","Entradas e saídas, mês a mês"],
   geral:       ["Visão Geral","Resumo financeiro do mês"],

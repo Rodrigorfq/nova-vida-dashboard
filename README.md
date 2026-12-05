@@ -22,7 +22,7 @@ Começou como uma planilha do Google Sheets e evoluiu para um sistema com banco 
 | **Fechamento** | Saldo real do banco informado no fim do mês; o mês fica "fechado". |
 | **Conferência** | Compara o saldo calculado com o saldo real e mostra a diferença mês a mês. |
 | **Comprovantes** | Foto/PDF enviados ao Google Drive, organizados automaticamente por ano e mês. |
-| **Equipe** | Admin cadastra pessoas e define o papel de cada uma. |
+| **Acessos** | Admin cadastra pessoas e define o papel de cada uma. |
 | **Exportação** | Planilhas Excel (ano, mês, folha) geradas no navegador. |
 
 ### Papéis
@@ -124,8 +124,8 @@ Todas são idempotentes (podem ser repetidas sem estragar nada). Depois publique
 
 ## Testes
 
-Testes automáticos de interface, com um Supabase simulado (sem tocar em dados reais), ficam em `testes/` (`npm install` e `npm test`): **126 verificações** em 10 arquivos, mais uma varredura de navegação (`smoke.js`).
-Cobrem login e sessão, mostrar/ocultar valores, Visão Geral (comparativos, devido × pago, composição das entradas), Entradas, Saídas, lançar/editar/excluir despesas e entradas, fechamento do mês, Equipe, os três papéis (administrador, lançador, leitura), mês fechado, exportação para Excel, contraste de cores, impressão e uma varredura das 7 abas sem erro de JavaScript. Detalhes em `testes/README.md`.
+Testes automáticos de interface, com um Supabase simulado (sem tocar em dados reais), ficam em `testes/` (`npm install` e `npm test`): **130 verificações** em 10 arquivos, mais uma varredura de navegação (`smoke.js`).
+Cobrem login e sessão, mostrar/ocultar valores, Visão Geral (comparativos, devido × pago, composição das entradas), Entradas, Saídas, lançar/editar/excluir despesas e entradas, fechamento do mês, Acessos, os três papéis (administrador, lançador, leitura), mês fechado, exportação para Excel, contraste de cores, impressão e uma varredura das 7 abas sem erro de JavaScript. Detalhes em `testes/README.md`.
 
 > Limites: o banco é simulado — as regras reais do PostgreSQL (papéis, RLS, mês fechado no servidor) e o Apps Script do Drive **não** são testados aqui; a suíte antiga que cobria isso não foi preservada. A gravação da folha é testada contra o banco simulado, que reproduz as regras do app (só admin, substituir o mês inteiro), não as do PostgreSQL de verdade.
 
