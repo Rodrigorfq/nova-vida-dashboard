@@ -7,7 +7,7 @@ const CHART = fs.readFileSync(__dirname + "/node_modules/chart.js/dist/chart.umd
 const SB = "https://cmrnwtfvjoztwcbzdnmc.supabase.co";
 const IGREJA = "igreja-1";
 function criarMock() {
-  return { papel: "admin", chamadas: [], equipe: [{ email: "rodrigo.digofq@gmail.com", nome: "Rodrigo", papel: "admin", ativo: true }], d: { resumo_mensal: [], conferencia_mensal: [], saidas: [], entradas: [], entradas_semanas: [], funcionarios: [], folha_mensal: [], vales: [], parametros_folha: [], dias_trabalhados: [], contas: [], categorias: [], igrejas: [{ inicio_controle: "2026-06-01" }] }, naoTratados: [] };
+  return { papel: "admin", chamadas: [], equipe: [{ email: "rodrigo.digofq@gmail.com", nome: "Rodrigo", papel: "admin", ativo: true }], d: { resumo_mensal: [], conferencia_mensal: [], saidas: [], entradas: [], entradas_semanas: [], funcionarios: [], folha_mensal: [], vales: [], parametros_folha: [], dias_trabalhados: [], contas: [], envelopes_mensal: [], categorias: [], igrejas: [{ inicio_controle: "2026-06-01" }] }, naoTratados: [] };
 }
 const json = (st, body) => ({ status: st, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body) });
 // Regras do banco que o painel espera (o banco real confere de novo): leitura não grava; lançador não exclui nem mexe em mês fechado.
@@ -89,6 +89,24 @@ const RPCS = {
     }
     M.d.contas.push(...novas); return json(200, { criadas: novas.length, ignoradas: ign });
   },
+  salvar_envelopes_mes(M, b) {
+    if (M.papel !== "admin") return erro(403, "Sem permissão para mexer nos envelopes"); const p = b.p || {};
+    if (!/^\d{4}$/.test(String(p.ano)) || p.ano < 2000 || p.ano > 2100) return erro(400, "Ano inválido"); if (!/^\d{1,2}$/.test(String(p.mes)) || p.mes < 1 || p.mes > 12) return erro(400, "Mês inválido");
+    if (!Array.isArray(p.itens) || p.itens.length < 1 || p.itens.length > 10) return erro(400, "Informe de 1 a 10 valores de envelope");
+    const vistos = [], novos = [];
+    for (const it of p.itens) {
+      if (!/^\d{1,6}$/.test(String(it.valor)) || +it.valor < 1) return erro(400, "Valor do envelope inválido"); if (vistos.includes(+it.valor)) return erro(400, "Valor de envelope repetido: R$ " + it.valor); vistos.push(+it.valor);
+      if (!/^\d{1,7}$/.test(String(it.escritos)) || +it.escritos > 1e6) return erro(400, "Escritos do envelope de R$ " + it.valor + ": informe um número inteiro de 0 a 1.000.000");
+      const vz = it.sobra === null || it.sobra === undefined || it.sobra === ""; if (!vz && (!/^\d{1,7}$/.test(String(it.sobra)) || +it.sobra > 1e6)) return erro(400, "Sobra do envelope de R$ " + it.valor + ": informe um número inteiro de 0 a 1.000.000 (ou deixe vazio)");
+      novos.push({ ano: +p.ano, mes: +p.mes, valor_envelope: +it.valor, escritos: +it.escritos, sobra: vz ? null : +it.sobra });
+    }
+    const antes = M.d.envelopes_mensal.filter(x => x.ano === +p.ano && x.mes === +p.mes).length;
+    M.d.envelopes_mensal = M.d.envelopes_mensal.filter(x => !(x.ano === +p.ano && x.mes === +p.mes)).concat(novos); return json(200, { ano: +p.ano, mes: +p.mes, itens: novos.length, novo: antes === 0 });
+  },
+  excluir_envelopes_mes(M, b) {
+    if (M.papel !== "admin") return erro(403, "Sem permissão para mexer nos envelopes"); const n = M.d.envelopes_mensal.filter(x => x.ano === b.p_ano && x.mes === b.p_mes).length; if (!n) return erro(400, "Não há anotações de envelopes nesse mês");
+    M.d.envelopes_mensal = M.d.envelopes_mensal.filter(x => !(x.ano === b.p_ano && x.mes === b.p_mes)); return json(200, { ano: b.p_ano, mes: b.p_mes });
+  },
   listar_equipe(M) { return M.papel === "admin" ? json(200, M.equipe) : erro(403, "Sem permissão"); },
   salvar_usuario(M, b) {
     if (M.papel !== "admin") return erro(403, "Sem permissão"); const p = b.p; let u = M.equipe.find(x => x.email === p.email); const novo = !u; if (!u) { u = { email: p.email }; M.equipe.push(u); }
@@ -109,8 +127,8 @@ function handler(M) {
     if (m && req.method() === "GET") {
       const tab = m[1];
       if (tab === "usuarios_autorizados") return route.fulfill(json(200, [{ email: "rodrigo.digofq@gmail.com", nome: "Rodrigo", papel: M.papel, igreja_id: IGREJA }]));
-      if (tab === "contas" && M.papel !== "admin") return route.fulfill(json(200, []));
-      if (tab === "contas") { const cs = (u.searchParams.get("order") || "").split(",").filter(Boolean), l = filtrar(M.d.contas, u.searchParams).slice(); l.sort((x, y) => { for (const k of cs) { if (x[k] < y[k]) return -1; if (x[k] > y[k]) return 1; } return 0; }); return route.fulfill(json(200, l)); }
+      if ((tab === "contas" || tab === "envelopes_mensal") && M.papel !== "admin") return route.fulfill(json(200, []));
+      if (tab === "contas" || tab === "envelopes_mensal") { const cs = (u.searchParams.get("order") || "").split(",").filter(Boolean), l = filtrar(M.d[tab], u.searchParams).slice(); l.sort((x, y) => { for (const k of cs) { if (x[k] < y[k]) return -1; if (x[k] > y[k]) return 1; } return 0; }); return route.fulfill(json(200, l)); }
       if (tab in M.d) return route.fulfill(json(200, filtrar(M.d[tab], u.searchParams)));
       M.naoTratados.push(tab); return route.fulfill(json(200, []));
     }

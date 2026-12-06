@@ -23,6 +23,7 @@ Começou como uma planilha do Google Sheets e evoluiu para um sistema com banco 
 | **Conferência** | Compara o saldo calculado com o saldo real e mostra a diferença mês a mês. |
 | **Comprovantes** | Foto/PDF enviados ao Google Drive, organizados automaticamente por ano e mês. |
 | **Acessos** | Admin cadastra pessoas e define o papel de cada uma. |
+| **Envelopes** | Só o administrador. Campanha dos envelopes de R$ 10, 25, 50 e 100: por mês, quantos foram escritos e quantos sobraram (a sobra pode ficar vazia até o fim do mês), com o mês anterior como referência e card no Início. |
 | **Contas** | Só o administrador. Boletos e despesas do mês (Igreja / Outras): cadastrar, editar, pagar, excluir, importar a planilha de controle (.xlsx) e card no Início com o que vence e o que já venceu. |
 | **Exportação** | Planilhas Excel (ano, mês, folha) geradas no navegador. |
 
@@ -88,7 +89,7 @@ Decisões principais:
 |---|---|
 | `index.html` | Estrutura das telas (HTML). Carrega `css/` e `js/`. Publicado no GitHub Pages. |
 | `css/estilo.css` | Todos os estilos (cores, cartões, tabelas, versão para celular). |
-| `js/01-config.js` … `js/17-contas.js` | O programa, em ordem de carregamento: configuração, logos, login/sessão, dados e navegação, menu/início/equipe, Visão Geral, Conferência, Entradas, Saídas, lançar despesas, Equipe e Folha, comprovantes, relatório, busca de recorrentes, leitura por IA, utilitários e início, e Contas. |
+| `js/01-config.js` … `js/18-envelopes.js` | O programa, em ordem de carregamento: configuração, logos, login/sessão, dados e navegação, menu/início/equipe, Visão Geral, Conferência, Entradas, Saídas, lançar despesas, Equipe e Folha, comprovantes, relatório, busca de recorrentes, leitura por IA, utilitários e início, Contas e Envelopes. |
 | `testes/` | Testes de interface, contraste e impressão (veja o `README.md` dentro da pasta). |
 | `schema.sql` | Esquema completo e atual do banco (instalação do zero). |
 | `migracao_*.sql` | Passos incrementais para quem já tem uma versão anterior do banco. |
@@ -119,6 +120,7 @@ Rode **na ordem** apenas os `migracao_*.sql` que ainda não rodou:
 6. `migracao_folha_painel.sql`
 7. `migracao_lancador.sql`
 8. `migracao_contas.sql` (tabela e funções das Contas; só o administrador lê e grava)
+9. `migracao_envelopes.sql` (tabela e funções dos Envelopes; só o administrador lê e grava)
 
 Todas são idempotentes (podem ser repetidas sem estragar nada). Depois publique o `index.html`, a pasta `css/` e a pasta `js/` (e dê *Ctrl+F5*) e, se um `.gs` mudou, use *Implantar → Gerenciar implantações → Nova versão* no Apps Script.
 
@@ -126,10 +128,10 @@ Todas são idempotentes (podem ser repetidas sem estragar nada). Depois publique
 
 ## Testes
 
-Testes automáticos de interface, com um Supabase simulado (sem tocar em dados reais), ficam em `testes/` (`npm install` e `npm test`): **154 verificações** em 11 arquivos, mais uma varredura de navegação (`smoke.js`).
-Cobrem login e sessão, mostrar/ocultar valores, Visão Geral (comparativos, devido × pago, composição das entradas), Entradas, Saídas, lançar/editar/excluir despesas e entradas, fechamento do mês, Acessos, as Contas, os três papéis (administrador, lançador, leitura), mês fechado, exportação para Excel, contraste de cores, impressão e uma varredura das 7 abas sem erro de JavaScript. Detalhes em `testes/README.md`.
+Testes automáticos de interface, com um Supabase simulado (sem tocar em dados reais), ficam em `testes/` (`npm install` e `npm test`): **170 verificações** em 12 arquivos, mais uma varredura de navegação (`smoke.js`).
+Cobrem login e sessão, mostrar/ocultar valores, Visão Geral (comparativos, devido × pago, composição das entradas), Entradas, Saídas, lançar/editar/excluir despesas e entradas, fechamento do mês, Acessos, as Contas, os Envelopes, os três papéis (administrador, lançador, leitura), mês fechado, exportação para Excel, contraste de cores, impressão e uma varredura das 7 abas sem erro de JavaScript. Detalhes em `testes/README.md`.
 
-> Limites: nos testes de interface o banco é simulado — as regras reais do PostgreSQL (papéis, RLS, mês fechado no servidor) e o Apps Script do Drive **não** são testados ali; só as **Contas** têm também testes contra um PostgreSQL de verdade (`testes/banco/`, 15 verificações, rodados à parte); a suíte antiga que cobria isso não foi preservada. A gravação da folha é testada contra o banco simulado, que reproduz as regras do app (só admin, substituir o mês inteiro), não as do PostgreSQL de verdade.
+> Limites: nos testes de interface o banco é simulado — as regras reais do PostgreSQL (papéis, RLS, mês fechado no servidor) e o Apps Script do Drive **não** são testados ali; só as **Contas** e os **Envelopes** têm também testes contra um PostgreSQL de verdade (`testes/banco/`, 27 verificações, rodados à parte); a suíte antiga que cobria isso não foi preservada. A gravação da folha é testada contra o banco simulado, que reproduz as regras do app (só admin, substituir o mês inteiro), não as do PostgreSQL de verdade.
 
 ---
 

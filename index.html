@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" id="favicon" href="data:,">
 <!-- Chart.js 4.4.1 com verificação de integridade (SRI): se o arquivo da CDN for alterado, o navegador recusa. Se falhar, cai para a cópia do cdnjs. -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha512-ZwR1/gSZM3ai6vCdI+LVF1zSq/5HznD3ZSTk7kajkaj4D292NLuduDCO1c/NT8Id+jE58KYLKT7hXnbtryGmMg==" crossorigin="anonymous" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js';document.head.appendChild(s)"></script>
-<link rel="stylesheet" href="css/estilo.css?v=3.5">
+<link rel="stylesheet" href="css/estilo.css?v=3.6">
 </head>
 <body>
 
@@ -250,6 +250,20 @@
   </div>
 </div>
 
+<div id="envModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;align-items:flex-start;justify-content:center;padding:16px;overflow:auto" role="dialog" aria-modal="true" aria-labelledby="envmTitulo">
+  <div style="background:#fff;border-radius:14px;padding:22px;max-width:520px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35);margin:auto">
+    <h3 id="envmTitulo" style="margin:0 0 6px;font-size:17px;color:#1a1a2e">Envelopes do mês</h3>
+    <p id="envmAnt" style="margin:0 0 12px;font-size:12.5px;color:#475569;line-height:1.5"></p>
+    <div id="envmLinhas"></div>
+    <p style="margin:10px 0 0;font-size:12px;color:#475569;line-height:1.5">Deixe a sobra vazia enquanto o mês não terminou. Valor sem nenhum número não é anotado.</p>
+    <p id="envmMsg" style="min-height:18px;margin:10px 0 12px;font-size:12.5px;color:var(--saida)"></p>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+      <button class="topbar-btn" onmousedown="event.preventDefault()" onclick="fecharEnvelopeModal()">Cancelar</button>
+      <button class="topbar-btn ativo" id="envmSalvar" onmousedown="event.preventDefault()" onclick="salvarEnvelopesPainel()">Salvar</button>
+    </div>
+  </div>
+</div>
+
 <div id="loginWrap">
   <div class="login-grid">
     <div class="login-left">
@@ -336,6 +350,9 @@
       <div class="nav-item" id="navContas" onclick="abrirContas()" style="display:none">
         <span class="nav-icon" data-ico="carteira"></span> Contas
       </div>
+      <div class="nav-item" id="navEnvelopes" onclick="abrirEnvelopes()" style="display:none">
+        <span class="nav-icon" data-ico="email"></span> Envelopes
+      </div>
       <div class="nav-item" id="navEquipe" onclick="abrirEquipe()" style="display:none">
         <span class="nav-icon" data-ico="usuario"></span> Acessos
       </div>
@@ -410,22 +427,23 @@
   </div>
 </div>
 
-<script src="js/01-config.js?v=3.5"></script>
-<script src="js/02-logos.js?v=3.5"></script>
-<script src="js/03-sessao-login.js?v=3.5"></script>
-<script src="js/04-dados-navegacao.js?v=3.5"></script>
-<script src="js/05-menu-inicio-equipe.js?v=3.5"></script>
-<script src="js/06-visao-geral.js?v=3.5"></script>
-<script src="js/07-conferencia.js?v=3.5"></script>
-<script src="js/08-entradas.js?v=3.5"></script>
-<script src="js/09-saidas.js?v=3.5"></script>
-<script src="js/10-despesas-lancar.js?v=3.5"></script>
-<script src="js/11-folha.js?v=3.5"></script>
-<script src="js/12-comprovantes.js?v=3.5"></script>
-<script src="js/13-relatorio.js?v=3.5"></script>
-<script src="js/14-busca-recorrentes.js?v=3.5"></script>
-<script src="js/15-upload-ia.js?v=3.5"></script>
-<script src="js/16-utilitarios-init.js?v=3.5"></script>
-<script src="js/17-contas.js?v=3.5"></script>
+<script src="js/01-config.js?v=3.6"></script>
+<script src="js/02-logos.js?v=3.6"></script>
+<script src="js/03-sessao-login.js?v=3.6"></script>
+<script src="js/04-dados-navegacao.js?v=3.6"></script>
+<script src="js/05-menu-inicio-equipe.js?v=3.6"></script>
+<script src="js/06-visao-geral.js?v=3.6"></script>
+<script src="js/07-conferencia.js?v=3.6"></script>
+<script src="js/08-entradas.js?v=3.6"></script>
+<script src="js/09-saidas.js?v=3.6"></script>
+<script src="js/10-despesas-lancar.js?v=3.6"></script>
+<script src="js/11-folha.js?v=3.6"></script>
+<script src="js/12-comprovantes.js?v=3.6"></script>
+<script src="js/13-relatorio.js?v=3.6"></script>
+<script src="js/14-busca-recorrentes.js?v=3.6"></script>
+<script src="js/15-upload-ia.js?v=3.6"></script>
+<script src="js/16-utilitarios-init.js?v=3.6"></script>
+<script src="js/17-contas.js?v=3.6"></script>
+<script src="js/18-envelopes.js?v=3.6"></script>
 </body>
 </html>

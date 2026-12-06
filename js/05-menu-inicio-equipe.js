@@ -76,19 +76,20 @@ function alternarAnoMenu(a){
 
 // Mostra/esconde o que depende de onde você está (menu, botão Excel, seletor de mês...).
 function ajustarTela(){
-  const home = TELA==="home", noAno = TELA==="ano", comp = TELA==="comprov", equipe = TELA==="equipe", contas = TELA==="contas";
+  const home = TELA==="home", noAno = TELA==="ano", comp = TELA==="comprov", equipe = TELA==="equipe", contas = TELA==="contas", envel = TELA==="envelopes";
   document.body.dataset.tela = TELA;
   pintarMenuAnos();
   $("navInicio").className = "nav-item"+(home?" active":"");
   $("navComprov").className = "nav-item"+(comp?" active":"");
   $("navEquipe").className = "nav-item"+(equipe?" active":"");
   $("navContas").className = "nav-item"+(contas?" active":"");
+  $("navEnvelopes").className = "nav-item"+(envel?" active":"");
   $("voltarBtn").style.display = noAno ? "" : "none";
   $("anoChip").style.display = noAno ? "" : "none";
   $("anoChip").textContent = ANO; $("voltarAno").textContent = ANO;
   $("xlsxBtn").style.display = noAno ? "" : "none";
   $("mesSelect").style.display = (noAno && ABAS_COM_MES.includes(ABA)) ? "" : "none";
-  const t = TITULOS[home ? "inicio" : comp ? "comprov" : equipe ? "equipe" : contas ? "contas" : ABA] || TITULOS.inicio;
+  const t = TITULOS[home ? "inicio" : comp ? "comprov" : equipe ? "equipe" : contas ? "contas" : envel ? "envelopes" : ABA] || TITULOS.inicio;
   $("topbarTitle").textContent = t[0]; $("topbarSub").textContent = t[1];
 }
 
@@ -418,9 +419,11 @@ function renderInicio(el){
   const grid2 = div("ano-grid");
   grid2.appendChild(cardComprovantesInicio());
   if(SOU_ADMIN()) grid2.appendChild(cardContasInicio());
+  if(SOU_ADMIN()) grid2.appendChild(cardEnvelopesInicio());
   el.appendChild(grid2);
   carregarPendentesInicio();
   if(SOU_ADMIN()) carregarContasInicio();
+  if(SOU_ADMIN()) carregarEnvelopesInicio();
 }
 
 // Visão do ano: o que você vê ao entrar num ano, antes de escolher um mês.

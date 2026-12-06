@@ -11,6 +11,7 @@ function render(){
   else if(TELA==="comprov") renderComprovantes(el);
   else if(TELA==="equipe") renderEquipe(el);
   else if(TELA==="contas") renderContas(el);
+  else if(TELA==="envelopes") renderEnvelopes(el);
   else if(ABA==="ano") renderVisaoAno(el);
   else if(ABA==="geral") renderGeral(el);
   else if(ABA==="entrada") renderEntradas(el);

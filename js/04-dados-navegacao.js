@@ -387,7 +387,7 @@ const SAIDAS_ORDEM = "order=mes,origem_linha,data,codigo";
 async function atualizarAgora(){
   const b=$("refreshBtn"); b.disabled=true; b.innerHTML='<span>'+icoT("relogio",14)+'</span><span class="btxt"> Atualizando...</span>';
   try{
-    if(TELA==="home") await carregarInicio(); else if(TELA==="contas") await carregarContas(); else await carregarTudo();
+    if(TELA==="home") await carregarInicio(); else if(TELA==="contas") await carregarContas(); else if(TELA==="envelopes") await carregarEnvelopes(); else await carregarTudo();
   }finally{
     b.disabled=false; b.innerHTML='<span>'+ico("atualizar",15)+'</span><span class="btxt"> Atualizar</span>';
   }
@@ -423,6 +423,7 @@ async function somarAnosAbertos(lista){
 const TITULOS = {
   equipe:      ["Acessos","Quem acessa o painel e o que cada pessoa pode fazer"],
   contas:      ["Contas","Boletos e despesas do mês · só o administrador vê"],
+  envelopes:   ["Envelopes","Campanha: escritos e sobra por mês · só o administrador vê"],
   inicio:      ["Início","Bem-vindo ao financeiro da Igreja"],
   ano:         ["Visão do Ano","Entradas e saídas, mês a mês"],
   geral:       ["Visão Geral","Resumo financeiro do mês"],

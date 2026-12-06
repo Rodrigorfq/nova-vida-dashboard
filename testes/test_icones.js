@@ -46,6 +46,17 @@ const ENFEITE = /[📊🔄🔒✉⏳＋➕✎⏰📌🧮💡🔁📅👤💳📎
     for (const f of ["abrirContaModal()", "ctPagarAbrir('3')", "abrirImportarContas()"]) { await r2.page.evaluate(x => eval(x), f); await r2.page.waitForTimeout(300); await v2(f); await r2.page.keyboard.press("Escape"); }
     assert.deepStrictEqual(r2.erros, []); await r2.ctx.close();
   });
+  const montarEnv = () => { const C = criarMock(); C.d.resumo_mensal.push({ ano: 2026, mes: 10, entradas: 2000, saidas: 800, saldo: 1200, saldo_acumulado: 1200 });
+    [[2026, 11, 10, 120, 15], [2026, 11, 25, 80, 4], [2026, 11, 50, 40, 0], [2026, 11, 100, 20, 6], [2026, 12, 10, 100, null], [2026, 12, 25, 80, null]].forEach(([ano, mes, v, e, s]) => C.d.envelopes_mensal.push({ ano, mes, valor_envelope: v, escritos: e, sobra: s })); return C; };
+  await teste("Envelopes (tela, janela e card do início)", async () => {
+    const r2 = await novaPagina(browser, montarEnv(), { data: RELOGIO }); await entrar(r2.page); await r2.page.waitForSelector(".ano-card");
+    await r2.page.waitForFunction(() => /Mês atual/.test((document.getElementById("homeEnvTitulo") || {}).textContent || ""));
+    const v2 = async rot => { const t = await r2.page.evaluate(() => document.body.innerText); assert.ok(!/&lt;svg|<svg|&lt;span/.test(t), rot + ": HTML aparecendo como texto"); const m = t.match(ENFEITE); assert.ok(!m, rot + ": emoji de enfeite " + (m && m[0])); };
+    await v2("card do início"); await r2.page.evaluate(() => abrirEnvelopes()); await r2.page.waitForSelector("#envTabela"); await r2.page.waitForTimeout(500); await v2("tela de envelopes");
+    assert.ok(await r2.page.$$eval("#envTabela svg", e => e.length >= 12), "ícones nos botões");
+    await r2.page.evaluate(() => abrirEnvelopeModal(11)); await r2.page.waitForTimeout(300); await v2("janela de anotar"); await r2.page.keyboard.press("Escape");
+    assert.deepStrictEqual(r2.erros, []); await r2.ctx.close();
+  });
   await teste("sem erro de JavaScript", async () => { assert.deepStrictEqual(erros, []); });
   await browser.close(); console.log(`\n${ok} passaram, ${falhas} falharam`); process.exit(falhas ? 1 : 0);
 })();

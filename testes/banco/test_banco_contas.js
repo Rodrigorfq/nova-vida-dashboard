@@ -21,7 +21,9 @@ async function como(email, fn) {
 const hoje = () => new Date().toISOString().slice(0, 10);
 const C = (o = {}) => JSON.stringify({ descricao: "Light BV 06", valor: 2491.33, vencimento: "2026-12-04", forma: "BOLETO", grupo: "igreja", ...o });
 
+async function limpar() { const c = new Client(cfg); await c.connect(); await c.query("delete from historico_contas"); await c.query("delete from contas"); await c.end(); }
 (async () => {
+  await limpar();   // uma rodada anterior deixa uma conta de apoio gravada; começamos sempre do zero
   console.log("Contas — o administrador");
   await teste("cria, edita e lista uma conta; o mês vem do vencimento; histórico registra", async () => {
     await como("admin@x.com", async q => {
@@ -131,5 +133,6 @@ const C = (o = {}) => JSON.stringify({ descricao: "Light BV 06", valor: 2491.33,
     await como("admin@x.com", async q => { const e = await q.erro(`select _conta_limpar('{}'::jsonb)`); assert.ok(e && /permission denied/i.test(e.message), e && e.message); });
   });
 
+  await limpar();
   console.log(`\n${ok} passaram, ${falhas} falharam`); process.exit(falhas ? 1 : 0);
 })();
